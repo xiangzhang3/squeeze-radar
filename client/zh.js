@@ -7,6 +7,7 @@ const time=t=>t?new Date(t).toLocaleTimeString("zh-CN",{timeZone:"Asia/Shanghai"
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[ch]);
 const labels={price:"小时价涨",oi:"数量 OI 增幅 > 2%",ls:"全球多空比 ≤ 0.90",volume:"成交额 ≥ 2 倍",breakout:"突破 20H 高点",identity:"合约身份",speed1:"1 分钟急涨",speed5:"5 分钟急涨",speed15:"15 分钟急涨",surge:"分钟放量"};
 const list=names=>names.map(k=>labels[k]).join(" · ");
+const PAGE_SIZE=30;
 let page=0,previousCards="",previousPager="";
 let data,mode="live",disconnected=true,started=Date.now(),lastToast="",timer;
 const dialog=document.querySelector("dialog");
@@ -40,7 +41,7 @@ function card(x){
   const active=c.status==="TRIGGERED"||(c.live&&(c.fast.length||c.breakout||c.checks.oi));
   const info=list([...(c.fast||[]),...c.reasons]);
   const missing=c.missing.length?" · 待核 "+list(c.missing):"";
-  return `<article class="${active?"active":""}">
+  return `<article data-open="${esc(x.symbol)}" class="${active?"active":""}">
   <div class="row"><div><h3>${x.watch?"<span class=gold>★ </span>":""}${esc(symbol)}<small>/ USDT</small></h3><span class="pill ${c.live?"gold":active?"up":"dim"}">${stage(c)}</span></div><div style="text-align:right"><div class="score">${c.score??"—"}<small> / 100</small></div><small>${c.live?"盘中排序":"收盘排序"} · 覆盖 ${c.coverage}%</small></div></div>
   <div class="row"><span class="price">${price(c.last)}</span>${chart(c)}</div>
   <div class="grid">${metric(c.live?"本小时涨幅":"1H 涨幅",pct(c.price),c.checks.price)}${metric("数量 OI · 2H",pct(c.oi),c.checks.oi)}${metric("全球账户比",num(c.ls,4),c.checks.ls)}</div>
@@ -53,17 +54,18 @@ function detail(s){
   const current=data.cards.find(x=>x.symbol===s);const c=current?.[mode];if(!c)return;
   const rows=[["price","价涨",pct(c.price),15],["oi","数量 OI · 2H",pct(c.oi),30],["ls","全球账户比",num(c.ls,4),15],["volume","小时成交额倍数",num(c.volume),20],["breakout","此前 20H 高点",price(c.high),20]];
   const rates=c.live?`<p><b>盘中涨速与单币门槛</b>　${[1,5,15].map(n=>n+"m "+pct(c.rates[n])+" / "+(c.limits[n]==null?"待核":num(c.limits[n])+"%")).join("　")}。5 分钟涨超 5% 另行触发。分钟成交额倍数 ${num(c.surge)}。</p>`:"";
-  show(s+" · "+stage(c),`<p>北京时间 ${time(c.updated)}　覆盖 ${c.coverage}%　排序 ${c.score??"—"} / 100</p>
+  show(s+" · "+stage(c),`<div id="bigchart"><div class="row"><strong>已收盘 K 线</strong><div id="intervals">${["1m","5m","15m","1h"].map(i=>'<button data-period="'+i+'">'+i+'</button>').join("")}</div></div><div id="bigbars"></div><div class="dim" id="values"></div></div><p>北京时间 ${time(c.updated)}　覆盖 ${c.coverage}%　排序 ${c.score??"—"} / 100</p>
   <table><tr><th>分项</th><th>观测值</th><th>得分</th></tr>${rows.map(([key,label,val,points])=>`<tr><td>${label}</td><td>${val}</td><td>${c.parts[key]??"—"} / ${points}</td></tr>`).join("")}</table>
   <p>开盘 ${price(c.start)} → ${price(c.last)}　数量 OI ${price(c.oi0)} → ${price(c.oi1)}　端点 ${time(c.end)}<br>本窗成交额 ${price(c.quote)} USDT　基线 ${price(c.baseline)} USDT</p>
   <p><b>当前资金费率 · 不参与收盘复算</b>　${current.funding?num(current.funding.rate,4)+"% · "+time(current.funding.time)+"，下次结算 "+time(current.funding.next):"待核"}。费率单独采集，不从全球账户多空比推算。</p>
   ${rates}<p><b>支持</b>　${list([...(c.fast||[]),...c.reasons])||"暂无"}<br>未满足　${list(c.against)||"无"}<br>待核　${list(c.missing)||"无"}</p>
   ${c.live?"<p>盘中值随行情变化。当前小时尚未结束，切换至 1H 收盘可核对上一窗原始数据。</p>":'<div id="audit">正在从原始行情复算…</div>'}`);
+  bigChart(s,c);
   if(!c.live)fetch("/api/evidence/"+encodeURIComponent(s)+"/"+c.time).then(r=>r.json()).then(v=>{
     if(el("audit"))el("audit").innerHTML=`<b>${v.match?"复算一致":"复算有差异，待核"}</b> · ${v.raw.length} 条原始记录<details><summary>来源、时间与原始值</summary><pre>${esc(JSON.stringify(v.raw,null,2))}</pre></details>`;
   }).catch(()=>{if(el("audit"))el("audit").textContent="复算暂不可用"});
 }
-el("cards").onclick=e=>{if(e.target.dataset.symbol)detail(e.target.dataset.symbol)};
+el("cards").onclick=e=>{const s=e.target.closest("[data-open]")?.dataset.open;if(s)detail(s)};
 function render(){
   if(!data)return;
   const online=data.cards.filter(r=>r.live.updated&&r.verified).length;
@@ -83,9 +85,9 @@ function render(){
   }
   const scope=el("scope").value,q=el("search").value.toUpperCase().trim();
   const filtered=data.cards.filter(x=>x.symbol.toUpperCase().includes(q)&&(scope==="all"||scope==="watch"&&x.watch||scope==="fast"&&(mode==="closed"?x.closed?.status==="TRIGGERED":x.live.fast.length||x.live.breakout||x.live.checks.oi))).sort((a,b)=>rank(b)-rank(a));
-  const total=Math.max(1,Math.ceil(filtered.length/12));
+  const total=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));
   page=Math.min(page,total-1);
-  const cards=updateDesk(filtered.slice(page*12,page*12+12),filtered);
+  const cards=updateDesk(filtered.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE),filtered);
   const pager='<button id="prev" '+(page===0?"disabled":"")+'>上一页</button>　'+(page+1)+' / '+total+'　共 '+filtered.length+' 个合约　<button id="next" '+(page===total-1?"disabled":"")+'>下一页</button>';
   if(previousPager!==pager){previousPager=pager;el("pages").innerHTML=pager}
   el("prev").onclick=()=>{page--;fixed=false;render()};

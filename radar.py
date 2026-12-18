@@ -3,7 +3,7 @@ import argparse
 from market import inventory, reconcile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import unquote, urlsplit, parse_qs
 import os
 import queue
 import re
@@ -13,7 +13,7 @@ import time
 from engine import (H, VENUE, MODEL, WATCH, window, close, compact, dump, json,
                     deliver, stored, preview_events, row, fmt)
 from fast import history, pulse
-from feed import Public, fetch, apply, stream, ingest, discover, clock
+from feed import watchlist, Public, fetch, apply, stream, ingest, discover, clock
 from store import connect
 from notify import LABELS, send
 
@@ -78,6 +78,7 @@ class Monitor:
         minute=now-now%60000
         cards=[]
         symbols=tuple(self.info)
+        focused=set(watchlist(symbols))
         fresh=0
         for s in symbols:
             prior=stored(db,s,end)
@@ -102,7 +103,7 @@ class Monitor:
             if funding and now-funding["time"]>180000:
                 funding=None
             cards.append(dict(symbol=s,live=compact(live),closed=compact(prior),funding=funding,
-                              warnings=self.errors.get(s,[]),verified=bool(valid),watch=s in WATCH))
+                              warnings=self.errors.get(s,[]),verified=bool(valid),watch=s in focused))
         events=[summary(r) for r in db.execute("""SELECT * FROM events WHERE delivery!='history'
                     ORDER BY created DESC LIMIT 64""")]
         self.view=dict(time=now,verified=self.verified,count=self.count,cards=cards,
@@ -146,6 +147,28 @@ class Monitor:
             self.stop.wait(max(.05,1-(time.monotonic()-start)))
 
 
+def bars(db,s,period,now):
+    """Return up to 24 completed candles. Empty slots preserve gaps on screen."""
+    width={"1m":60000,"5m":300000,"15m":900000,"1h":H}[period]
+    step=H if width==H else 60000
+    kind="hour" if step==H else "minute"
+    end=now-now%width
+    data={r[0]:json.loads(r[1]) for r in db.execute(
+        "SELECT ts,payload FROM raw WHERE venue=? AND symbol=? AND kind=? AND ts>? AND ts<=?",
+        (VENUE,s,kind,end-width*24,end))}
+    result=[]
+    for i in reversed(range(24)):
+        t=end-i*width
+        group=[data.get(ts) for ts in range(t-width+step,t+step,step)]
+        if not all(group):
+            result.append(dict(t=t))
+            continue
+        result.append(dict(t=t,o=float(group[0][1]),h=max(float(b[2]) for b in group),
+                           l=min(float(b[3]) for b in group),c=float(group[-1][4]),
+                           v=sum(float(b[7]) for b in group)))
+    return result
+
+
 def handler(monitor):
     class Local(BaseHTTPRequestHandler):
         def log_message(self,*args):
@@ -187,16 +210,12 @@ def handler(monitor):
                 try:
                     db.execute("BEGIN")
                     if match[1]=="bars":
-                        edge=clock()//H*H
-                        result=[]
-                        for i in reversed(range(24)):
-                            t=edge-i*H
-                            item=row(db,match[2],"hour",t)
-                            if not item:
-                                result.append({"t":t})
-                                continue
-                            b=json.loads(item["payload"])
-                            result.append(dict(t=t,o=float(b[1]),h=float(b[2]),l=float(b[3]),c=float(b[4]),v=float(b[7])))
+                        options=parse_qs(urlsplit(self.path).query)
+                        period=options.get("interval",["1h"])[0]
+                        until=options.get("end",[""])[0]
+                        if period not in ("1m","5m","15m","1h") or (until and not re.fullmatch(r"[0-9]{13}",until)):
+                            return self.send_error(400)
+                        result=bars(db,match[2],period,min(clock(),int(until)) if until else clock())
                     elif match[1]=="scores":
                         result=[dict(r) for r in db.execute(
                             "SELECT time,value FROM degenview_scores WHERE symbol=? ORDER BY time",(match[2],))]

@@ -7,7 +7,8 @@ from engine import (H, FIVE, VENUE, WATCH, put, close, window, stored, deliver, 
                     eligible, row, transitions, dump)
 from feed import ROOT, INFO, ingest, apply, fetch
 from fast import pulse, limits, MINUTE
-from radar import evidence
+from radar import evidence, bars
+from feed import watchlist
 from store import connect
 
 T = 480000*H
@@ -169,6 +170,24 @@ class Radar(unittest.TestCase):
         self.assertEqual(transitions(c,c),[])
         self.assertEqual(transitions(c,{**c,"status":"NOT_TRIGGERED"}),["lost"])
 
+
+    def test_30_unique_watchlist_with_fallback(self):
+        self.assertEqual(len(set(WATCH)),30)
+        entries=list(WATCH[2:])+["ALT1USDT","ALT2USDT","ALT3USDT"]
+        selected=watchlist(entries)
+        self.assertEqual(len(set(selected)),30)
+        self.assertTrue(set(selected)<=set(entries))
+
+    def test_candle_aggregation_and_missing_minute(self):
+        for i in range(15):
+            if i!=7:
+                self.save("minute",T-i*MINUTE,bar(T-i*MINUTE,str(101+i),"12",MINUTE))
+        self.assertNotIn("c",bars(self.db,S,"15m",T)[-1])
+        self.save("minute",T-7*MINUTE,bar(T-7*MINUTE,"108","12",MINUTE))
+        self.assertEqual(bars(self.db,S,"15m",T)[-1],
+                         dict(t=T,o=100,h=115,l=99,c=101,v=180))
+        self.assertEqual(bars(self.db,S,"5m",T)[-1]["v"],60)
+        self.assertEqual(bars(self.db,S,"1m",T-1)[-1]["c"],102)
 
 if __name__=="__main__":
     unittest.main()

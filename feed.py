@@ -44,12 +44,18 @@ class Public:
         return response.json()
 
 
+def watchlist(entries):
+    active = [s for s in WATCH if s in entries]
+    extra = sorted(set(entries)-set(active))
+    return (active+extra)[:30]
+
+
 def discover(api, all_market=False):
     stamp = int(api("/fapi/v1/time")["serverTime"])
     if abs(stamp-clock()) > 60000:
         raise ValueError("clock skew")
     entries = {r["symbol"]:r for r in api(INFO)["symbols"] if eligible(r)}
-    selected = sorted(entries) if all_market else WATCH
+    selected = sorted(entries) if all_market else watchlist(entries)
     return {s:entries.get(s) for s in selected},len(entries),stamp
 
 

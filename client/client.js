@@ -7,6 +7,7 @@ const time=t=>t?new Date(t).toLocaleTimeString("zh-CN",{timeZone:"Asia/Shanghai"
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[ch]);
 const labels={price:"Hourly gain",oi:"OI change > 2%",ls:"Global L/S ≤ 0.90",volume:"Turnover ≥ 2 ×",breakout:"Above 20H high",identity:"Contract",speed1:"1 min spike",speed5:"5 min spike",speed15:"15 min spike",surge:"Volume spike"};
 const list=names=>names.map(k=>labels[k]).join(" · ");
+const PAGE_SIZE=30;
 let page=0,previousCards="",previousPager="";
 let data,mode="live",disconnected=true,started=Date.now(),lastToast="",timer;
 const dialog=document.querySelector("dialog");
@@ -40,7 +41,7 @@ function card(x){
   const active=c.status==="TRIGGERED"||(c.live&&(c.fast.length||c.breakout||c.checks.oi));
   const info=list([...(c.fast||[]),...c.reasons]);
   const missing=c.missing.length?" · Missing "+list(c.missing):"";
-  return `<article class="${active?"active":""}">
+  return `<article data-open="${esc(x.symbol)}" class="${active?"active":""}">
   <div class="row"><div><h3>${x.watch?"<span class=gold>★ </span>":""}${esc(symbol)}<small>/ USDT</small></h3><span class="pill ${c.live?"gold":active?"up":"dim"}">${stage(c)}</span></div><div style="text-align:right"><div class="score">${c.score??"—"}<small> / 100</small></div><small>${c.live?"Provisional":"Closed"} · Coverage ${c.coverage}%</small></div></div>
   <div class="row"><span class="price">${price(c.last)}</span>${chart(c)}</div>
   <div class="grid">${metric(c.live?"1H so far":"1H change",pct(c.price),c.checks.price)}${metric("OI · 2H",pct(c.oi),c.checks.oi)}${metric("Global L/S",num(c.ls,4),c.checks.ls)}</div>
@@ -53,17 +54,18 @@ function detail(s){
   const current=data.cards.find(x=>x.symbol===s);const c=current?.[mode];if(!c)return;
   const rows=[["price","Price up",pct(c.price),15],["oi","OI · 2H",pct(c.oi),30],["ls","Global L/S",num(c.ls,4),15],["volume","Hourly turnover",num(c.volume),20],["breakout","Previous 20H high",price(c.high),20]];
   const rates=c.live?`<p><b>Returns / adaptive thresholds</b>　${[1,5,15].map(n=>n+"m "+pct(c.rates[n])+" / "+(c.limits[n]==null?"Missing":num(c.limits[n])+"%")).join("　")} • 5 min move above 5% also triggers independently. Minute turnover ${num(c.surge)}.</p>`:"";
-  show(s+" · "+stage(c),`<p>UTC+8 ${time(c.updated)}　Coverage ${c.coverage}%　Sort ${c.score??"—"} / 100</p>
+  show(s+" · "+stage(c),`<div id="bigchart"><div class="row"><strong>Closed candles</strong><div id="intervals">${["1m","5m","15m","1h"].map(i=>'<button data-period="'+i+'">'+i+'</button>').join("")}</div></div><div id="bigbars"></div><div class="dim" id="values"></div></div><p>UTC+8 ${time(c.updated)}　Coverage ${c.coverage}%　Sort ${c.score??"—"} / 100</p>
   <table><tr><th>Input</th><th>Value</th><th>Score</th></tr>${rows.map(([key,label,val,points])=>`<tr><td>${label}</td><td>${val}</td><td>${c.parts[key]??"—"} / ${points}</td></tr>`).join("")}</table>
   <p>Open ${price(c.start)} → ${price(c.last)}　OI ${price(c.oi0)} → ${price(c.oi1)}　As of ${time(c.end)}<br>Turnover ${price(c.quote)} USDT　Baseline ${price(c.baseline)} USDT</p>
   <p><b>Current funding · excluded from the close</b>　${current.funding?num(current.funding.rate,4)+"% · "+time(current.funding.time)+"，Next funding "+time(current.funding.next):"Missing"}.Funding is collected separately from the account ratio.</p>
   ${rates}<p><b>Evidence</b>　${list([...(c.fast||[]),...c.reasons])||"None"}<br>Not met　${list(c.against)||"None"}<br>Missing　${list(c.missing)||"None"}</p>
   ${c.live?"<p>Live values can change. Select 1H close to audit the last complete hour.</p>":'<div id="audit">Replaying raw inputs…</div>'}`);
+  bigChart(s,c);
   if(!c.live)fetch("/api/evidence/"+encodeURIComponent(s)+"/"+c.time).then(r=>r.json()).then(v=>{
     if(el("audit"))el("audit").innerHTML=`<b>${v.match?"Replay matched":"Mismatch · check data"}</b> · ${v.raw.length} raw inputs<details><summary>Sources, timestamps and raw data</summary><pre>${esc(JSON.stringify(v.raw,null,2))}</pre></details>`;
   }).catch(()=>{if(el("audit"))el("audit").textContent="Replay unavailable"});
 }
-el("cards").onclick=e=>{if(e.target.dataset.symbol)detail(e.target.dataset.symbol)};
+el("cards").onclick=e=>{const s=e.target.closest("[data-open]")?.dataset.open;if(s)detail(s)};
 function render(){
   if(!data)return;
   const online=data.cards.filter(r=>r.live.updated&&r.verified).length;
@@ -83,9 +85,9 @@ function render(){
   }
   const scope=el("scope").value,q=el("search").value.toUpperCase().trim();
   const filtered=data.cards.filter(x=>x.symbol.toUpperCase().includes(q)&&(scope==="all"||scope==="watch"&&x.watch||scope==="fast"&&(mode==="closed"?x.closed?.status==="TRIGGERED":x.live.fast.length||x.live.breakout||x.live.checks.oi))).sort((a,b)=>rank(b)-rank(a));
-  const total=Math.max(1,Math.ceil(filtered.length/12));
+  const total=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));
   page=Math.min(page,total-1);
-  const cards=updateDesk(filtered.slice(page*12,page*12+12),filtered);
+  const cards=updateDesk(filtered.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE),filtered);
   const pager='<button id="prev" '+(page===0?"disabled":"")+'>Previous</button>　'+(page+1)+' / '+total+'　Total '+filtered.length+' contracts　<button id="next" '+(page===total-1?"disabled":"")+'>Next</button>';
   if(previousPager!==pager){previousPager=pager;el("pages").innerHTML=pager}
   el("prev").onclick=()=>{page--;fixed=false;render()};

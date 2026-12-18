@@ -5,7 +5,7 @@ from decimal import Decimal
 from datetime import datetime, timezone, timedelta
 
 VENUE = "binance-usdm"
-WATCH = ("BTCUSDT", "ETHUSDT")
+WATCH = ("BTCUSDT", "ETHUSDT", "XLMUSDT", "ICPUSDT") + tuple(x + "USDT" for x in "RENDER FET SOL BNB XRP DOGE ADA AVAX LINK DOT LTC BCH TRX TON SUI APT NEAR ARB OP AAVE UNI ETC FIL INJ ATOM WLD".split())
 MODEL = "example-1"
 H = 3_600_000
 FIVE = 300_000

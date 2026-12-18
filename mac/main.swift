@@ -17,6 +17,16 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     var restarted = Date.distantPast
     let background = CommandLine.arguments.contains("--background")
 
+    func webView(_ view: WKWebView, decidePolicyFor action: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        if let url = action.request.url, url.absoluteString == "https://t.me/xiangzhang1" {
+            if action.navigationType == .linkActivated { NSWorkspace.shared.open(url) }
+            decisionHandler(.cancel)
+        } else {
+            decisionHandler(.allow)
+        }
+    }
+
     func applicationDidFinishLaunching(_ note: Notification) {
         let menu = NSMenu()
         let first = NSMenuItem()
