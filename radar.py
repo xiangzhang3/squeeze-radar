@@ -166,10 +166,8 @@ def handler(monitor):
             if self.headers.get("Host") not in (f"127.0.0.1:{self.server.server_port}",f"localhost:{self.server.server_port}"):
                 return self.send_error(403)
             path=self.path.split("?")[0]
-            if path in ["/","/signals","/client.css","/client.js","/zh.js"]:
+            if path in ["/","/signals","/client.css","/client.js","/desk.js","/zh.js","/zh-desk.js"]:
                 name="index.html" if path in ("/","/signals") else path[1:]
-                if name=="index.html" and self.path.endswith("?lang=zh"):
-                    name="zh.html"
                 if name=="index.html" and self.path.endswith("?lang=zh"):
                     name="zh.html"
                 mime={"html":"text/html","css":"text/css","js":"text/javascript"}[name.split(".")[-1]]
@@ -181,14 +179,25 @@ def handler(monitor):
             elif path=="/health":
                 result=dict(name="squeeze-radar",pid=os.getpid(),time=monitor.view.get("time"))
             else:
-                match=re.fullmatch(r"/api/(evidence|scores)/([\w]+)(?:/(\d{13}))?",unquote(path))
+                match=re.fullmatch(r"/api/(evidence|scores|bars)/([\w]+)(?:/(\d{13}))?",unquote(path))
                 if not match or match[2] not in monitor.info:
                     return self.send_error(404)
                 db=sqlite3.connect(monitor.path)
                 db.row_factory=sqlite3.Row
                 try:
                     db.execute("BEGIN")
-                    if match[1]=="scores":
+                    if match[1]=="bars":
+                        edge=clock()//H*H
+                        result=[]
+                        for i in reversed(range(24)):
+                            t=edge-i*H
+                            item=row(db,match[2],"hour",t)
+                            if not item:
+                                result.append({"t":t})
+                                continue
+                            b=json.loads(item["payload"])
+                            result.append(dict(t=t,o=float(b[1]),h=float(b[2]),l=float(b[3]),c=float(b[4]),v=float(b[7])))
+                    elif match[1]=="scores":
                         result=[dict(r) for r in db.execute(
                             "SELECT time,value FROM degenview_scores WHERE symbol=? ORDER BY time",(match[2],))]
                     else:

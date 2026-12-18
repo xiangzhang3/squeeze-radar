@@ -76,6 +76,7 @@ function render(){
   const sort=el("sort").value;
   function rank(x){
     const c=x[mode];if(!c)return -1e8;
+    if(sort==="speed")return (c.live?c.rates[5]:c.price)??-1e8;
     if(sort==="oi")return c.oi??-1e8;
     const bonus=c.live?(c.fast.length+Number(c.breakout)+Number(c.checks.oi)):Number(c.status==="TRIGGERED");
     return (c.score??-1)+(sort==="early"?110*bonus:0);
@@ -84,16 +85,16 @@ function render(){
   const filtered=data.cards.filter(x=>x.symbol.toUpperCase().includes(q)&&(scope==="all"||scope==="watch"&&x.watch||scope==="fast"&&(mode==="closed"?x.closed?.status==="TRIGGERED":x.live.fast.length||x.live.breakout||x.live.checks.oi))).sort((a,b)=>rank(b)-rank(a));
   const total=Math.max(1,Math.ceil(filtered.length/12));
   page=Math.min(page,total-1);
-  const cards=filtered.slice(page*12,page*12+12).map(card).join("") || '<div class="empty">No matching contracts</div>';
+  const cards=updateDesk(filtered.slice(page*12,page*12+12),filtered);
   const pager='<button id="prev" '+(page===0?"disabled":"")+'>Previous</button>　'+(page+1)+' / '+total+'　Total '+filtered.length+' contracts　<button id="next" '+(page===total-1?"disabled":"")+'>Next</button>';
   if(previousPager!==pager){previousPager=pager;el("pages").innerHTML=pager}
-  el("prev").onclick=()=>{page--;render()};
-  el("next").onclick=()=>{page++;render()};
+  el("prev").onclick=()=>{page--;fixed=false;render()};
+  el("next").onclick=()=>{page++;fixed=false;render()};
   if(cards!==previousCards&&!el("cards").matches(":active")){
     previousCards=cards;
     el("cards").innerHTML=cards;
   }
-  const logHtml=data.events.map(e=>`<div class="event"><time>${time(e.created)}</time>　<small class="${e.live?"gold":"up"}">${e.live?"Live · unconfirmed":"hclose"}</small><p><strong>${esc(e.symbol)}</strong></p><small>${esc(e.text)}</small></div>`).join("")||'<div class="empty">No new alerts<span>Price, volume and OI alerts appear here.</span></div>';
+  const logHtml=data.events.map(e=>`<div class="event" data-jump="${esc(e.symbol)}" title="Show market"><time>${time(e.created)}</time>　<small class="${e.live?"gold":"up"}">${e.live?"Live · unconfirmed":"hclose"}</small><p><strong>${esc(e.symbol)}</strong></p><small>${esc(e.text)}</small></div>`).join("")||'<div class="empty">No new alerts<span>Price, volume and OI alerts appear here.</span></div>';
   if(el("events").innerHTML!==logHtml)el("events").innerHTML=logHtml;
   const e=data.events[0];
   if(!stale&&e&&e.id!==lastToast&&e.created>=started&&Date.now()-e.created<15000){
@@ -102,15 +103,15 @@ function render(){
   }
 }
 document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{
-  page=0;mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("on",x===b));render();
+  page=0;fixed=!!selected;mode=b.dataset.mode;el("sort").querySelector("[value=speed]").textContent=mode==="live"?"5m change":"1H change";document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("on",x===b));render();
 });
-for(const id of ["sort","scope","search"])el(id).oninput=()=>{page=0;render()};
+for(const id of ["sort","scope","search"])el(id).oninput=()=>{page=0;fixed=false;render()};
 async function refresh(){
   try{
     const res=await fetch("/api/signals",{cache:"no-store",signal:AbortSignal.timeout(5000)});
     if(!res.ok)throw Error();
     data=await res.json();disconnected=false;
   }catch{disconnected=true;el("status").textContent="Reconnecting";}
-  render();setTimeout(refresh,1500);
+  try{render()}finally{setTimeout(refresh,1800)}
 }
-refresh();
+window.addEventListener("DOMContentLoaded",refresh);
