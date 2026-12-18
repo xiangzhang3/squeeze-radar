@@ -13,9 +13,9 @@ The table and cards show 30 contracts per page. The watchlist also starts with 3
 
 ## Mac downloads
 
-| Date (UTC+8) | Release | Installer | Changes |
+| Published (UTC+8) | Release | Installer | Changes |
 | --- | --- | --- | --- |
-| 2026-12-19 01:13 | [v0.3.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.3.0) | [Mac · arm64 DMG](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.3.0/Squeeze-Radar-0.3.0-macOS-arm64.dmg) | 30 contracts per page and watchlist, expanded candlesticks with four intervals, and a developer contact link. |
+| 2026-12-19 01:20 | [v0.3.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.3.0) | [Mac · arm64 DMG](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.3.0/Squeeze-Radar-0.3.0-macOS-arm64.dmg) | 30 contracts per page and watchlist, expanded candlesticks with four intervals, and a developer contact link. |
 | 2026-12-19 01:06 | [v0.2.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.2.0) | [Mac · arm64 DMG](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.2.0/Squeeze-Radar-0.2.0-macOS-arm64.dmg) | Ranked table with a card toggle, linked candlestick and turnover chart, keyboard navigation and clickable alerts. |
 | 2026-12-19 01:05 | [v0.1.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.1.0) | [Mac · arm64 DMG](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.1.0/Squeeze-Radar-0.1.0-macOS-arm64.dmg) | Card view, live alerts, hourly replay, Binance public market data and local SQLite storage. |
 
@@ -73,9 +73,9 @@ c9a1b36f8423743f5d63dd27ecaab62e7113f38142f7877241b6612a5f082836  Squeeze-Radar-
 
 轧空雷达扫描币安 USDT 本位加密永续合约。盘中先提示异常变化，整点后可从原始数据复算上一小时结果。无需交易所密钥，不下单。
 
-| 日期（北京时间） | 版本 | 安装包 | 更新内容 |
+| 发布时间（北京时间） | 版本 | 安装包 | 更新内容 |
 | --- | --- | --- | --- |
-| 2026-12-19 01:13 | [v0.3.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.3.0) | [Mac · arm64 DMG](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.3.0/Squeeze-Radar-0.3.0-macOS-arm64.dmg) | 默认每页和重点关注均为 30 个交易对。点击放大 K 线，可切换四个周期。新增开发者 Telegram 入口。 |
+| 2026-12-19 01:20 | [v0.3.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.3.0) | [Mac · arm64 DMG](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.3.0/Squeeze-Radar-0.3.0-macOS-arm64.dmg) | 默认每页和重点关注均为 30 个交易对。点击放大 K 线，可切换四个周期。新增开发者 Telegram 入口。 |
 | 2026-12-19 01:06 | [v0.2.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.2.0) | [Mac · arm64 DMG](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.2.0/Squeeze-Radar-0.2.0-macOS-arm64.dmg) | 增加排行与卡片切换、联动 K 线和成交额、方向键切换及点击提醒定位合约。 |
 | 2026-12-19 01:05 | [v0.1.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.1.0) | [Mac · arm64 DMG](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.1.0/Squeeze-Radar-0.1.0-macOS-arm64.dmg) | 首版卡片、盘中提醒、整点收盘复算、币安公开数据与本地 SQLite 存储。 |
 
