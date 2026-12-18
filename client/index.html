@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>Squeeze Radar · Community</title>
+<link rel="stylesheet" href="/client.css">
+<script defer src="/client.js"></script>
+</head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 40 40" width="36" fill="none" stroke="currentColor" stroke-width="2"><circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="10" opacity=".5"/><path d="M20 20L32 8M20 3v5M3 20h5M20 32v5M32 20h5"/><circle cx="20" cy="20" r="3" fill="currentColor"/><circle cx="11" cy="15" r="2" fill="currentColor"/></svg>
+<b>Squeeze Radar</b><span>Community</span></div>
+<div class="right"><a href="/signals?lang=zh" class="up">中文</a><span id="status">Connecting</span><time id="clock"></time><button id="rules">Alert rules</button></div></header>
+<main>
+<div class="headline"><div><p class="eyebrow">BINANCE &nbsp; / &nbsp; USDT Perpetuals</p><h1>Market scanner</h1></div>
+<div class="tabs"><button data-mode="live" class="on">Live alerts</button><button data-mode="closed">1H close</button></div></div>
+<div class="strip" id="strip">Checking contracts and time windows…</div>
+<div id="error" role="status"></div>
+<div class="layout"><section><div class="row"><h2 id="subtitle">Contracts</h2><div class="filters"><input id="search" type="search" placeholder="Search" aria-label="Search"><select id="scope" aria-label="Scope"><option value="all">All markets</option><option value="fast">Active only</option><option value="watch">Watchlist</option></select><select aria-label="Sort" id="sort"><option value="early">Activity</option><option value="score">Score</option><option value="oi">OI change</option></select></div></div><div id="cards"></div><div id="pages"></div></section>
+<aside><div class="row"><h2>Recent alerts</h2><small>UTC+8</small></div><div id="events"></div></aside></div>
+<footer>Research use only. Scores rank conditions. They do not estimate returns or identify traders. Only complete hourly bars can confirm a signal.</footer>
+</main><dialog><div class="row"><h2 id="title"></h2><button id="dismiss" aria-label="Close">✕</button></div><div id="detail"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

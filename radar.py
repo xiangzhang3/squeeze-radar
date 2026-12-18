@@ -1,0 +1,218 @@
+"""Squeeze Radar · localhost-only client and market worker."""
+import argparse
+from market import inventory, reconcile
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import unquote
+import os
+import queue
+import re
+import sqlite3
+import threading
+import time
+from engine import (H, VENUE, MODEL, WATCH, window, close, compact, dump, json,
+                    deliver, stored, preview_events, row, fmt)
+from fast import history, pulse
+from feed import Public, fetch, apply, stream, ingest, discover, clock
+from store import connect
+from notify import LABELS, send
+
+CLIENT = Path(__file__).parent/"client"
+DEFAULT = Path.home()/"Library"/"Application Support"/"Squeeze Radar Community"/"market.db"
+LABELS.update(speed1="1 min spike",speed5="5 min spike",speed15="15 min spike",surge="Minute turnover spike")
+
+
+def summary(event):
+    c=json.loads(event["snapshot"])
+    reasons=json.loads(event["reasons"])
+    notes=[]
+    for key in reasons:
+        label=LABELS[key]
+        if key.startswith("speed"):
+            n=key[5:]
+            label+=f' {c["rates"][n]:+.2f}%'
+        if key=="oi":
+            label+=f' {c["oi"]:+.2f}%'
+        if key=="breakout":
+            label+=f' {c["last"]:g} > {c["high"]:g}'
+        if key=="surge":
+            label+=f' {c["surge"]:.1f}×'
+        notes.append(label)
+    return dict(id=event["id"],created=event["created"],time=c["time"],symbol=c["symbol"],
+                live=c["live"],text=" · ".join(notes),delivery=event["delivery"])
+
+
+def evidence(db,s,t):
+    old=stored(db,s,t)
+    if not old:
+        return None
+    check=window(db,s,t)
+    raw=[]
+    for name in check["refs"]:
+        kind,when=name.split("/")
+        r=dict(row(db,s,kind,int(when)))
+        r["payload"]=json.loads(r["payload"])
+        raw.append(r)
+    return dict(saved=old,recomputed=check,match=old==check,raw=raw)
+
+
+class Monitor:
+    def __init__(self,path,notify=False):
+        self.path=path
+        self.notify=notify
+        self.api=Public()
+        self.view={"cards":[],"events":[],"error":"Checking markets","time":0}
+        self.inbox=queue.Queue(maxsize=10000)
+        self.repair=threading.Event()
+        self.stop=threading.Event()
+        self.baselines={}
+        self.count=0
+        self.info={}
+        self.verified=0
+        self.errors={}
+        self.full=True
+        self.funding={}
+    def publish(self, db):
+        now=clock()
+        end=now-now%H
+        minute=now-now%60000
+        cards=[]
+        symbols=tuple(self.info)
+        fresh=0
+        for s in symbols:
+            prior=stored(db,s,end)
+            valid=0<=now-self.verified<180000
+            live=window(db,s,now,True)
+            if not valid:
+                live["status"]="UNKNOWN"
+                live["score"]=None
+                if "identity" not in live["missing"]:
+                    live["missing"].append("identity")
+                    live["coverage"]=round((6-len(live["missing"]))*100/6)
+            cached=self.baselines.get(s)
+            if not cached or cached[0]!=minute:
+                cached=(minute,history(db,s,minute))
+                self.baselines[s]=cached
+            pulse(db,live,now,cached[1])
+            if valid:
+                preview_events(db,live,now)
+            if valid and live["updated"]:
+                fresh+=1
+            funding=self.funding.get(s)
+            if funding and now-funding["time"]>180000:
+                funding=None
+            cards.append(dict(symbol=s,live=compact(live),closed=compact(prior),funding=funding,
+                              warnings=self.errors.get(s,[]),verified=bool(valid),watch=s in WATCH))
+        events=[summary(r) for r in db.execute("""SELECT * FROM events WHERE delivery!='history'
+                    ORDER BY created DESC LIMIT 64""")]
+        self.view=dict(time=now,verified=self.verified,count=self.count,cards=cards,
+                       events=events,error=self.error,model=MODEL,fresh=fresh,full=self.full)
+
+    def run(self):
+        db=connect(self.path)
+        self.error=""
+        for task in (inventory,reconcile):
+            threading.Thread(target=task,args=(self,),daemon=True).start()
+        clean=0
+        while not self.stop.is_set():
+            start=time.monotonic()
+            try:
+                now=clock()
+                latest={}
+                with db:
+                    for _ in range(10000):
+                        try:
+                            m=self.inbox.get_nowait()
+                        except queue.Empty:
+                            break
+                        if m["s"] not in self.info:
+                            continue
+                        if m["k"]["x"]:
+                            ingest(db,m["s"],m,now)
+                        elif m["s"] not in latest or m["E"]>latest[m["s"]]["E"]:
+                            latest[m["s"]]=m
+                    for s,m in latest.items():
+                        ingest(db,s,m,clock())
+                    if now>clean:
+                        for kind,age in (("sample",20*60000),("tick",2*H),("minute",12*H),("funding",48*H)):
+                            db.execute("DELETE FROM raw WHERE kind=? AND ts<?",(kind,now-age))
+                        clean=now+30000
+                with db:
+                    self.publish(db)
+            except Exception as exc:
+                self.error="行情同步待恢复 · "+type(exc).__name__
+                print(self.error,flush=True)
+                self.view={**self.view,"error":self.error}
+            self.stop.wait(max(.05,1-(time.monotonic()-start)))
+
+
+def handler(monitor):
+    class Local(BaseHTTPRequestHandler):
+        def log_message(self,*args):
+            pass
+
+        def respond(self,mime,content):
+            self.send_response(200)
+            self.send_header("Content-Type",mime+"; charset=utf-8")
+            self.send_header("Content-Length",str(len(content)))
+            self.send_header("Cache-Control","no-store")
+            self.send_header("X-Content-Type-Options","nosniff")
+            self.send_header("Content-Security-Policy",
+                "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'self' http://localhost:* http://127.0.0.1:*")
+            self.end_headers()
+            self.wfile.write(content)
+
+        def do_GET(self):
+            if self.headers.get("Host") not in (f"127.0.0.1:{self.server.server_port}",f"localhost:{self.server.server_port}"):
+                return self.send_error(403)
+            path=self.path.split("?")[0]
+            if path in ["/","/signals","/client.css","/client.js","/zh.js"]:
+                name="index.html" if path in ("/","/signals") else path[1:]
+                if name=="index.html" and self.path.endswith("?lang=zh"):
+                    name="zh.html"
+                if name=="index.html" and self.path.endswith("?lang=zh"):
+                    name="zh.html"
+                mime={"html":"text/html","css":"text/css","js":"text/javascript"}[name.split(".")[-1]]
+                return self.respond(mime,(CLIENT/name).read_bytes())
+            if path=="/api/signals":
+                result=monitor.view
+            elif path=="/api/events":
+                result=monitor.view.get("events",[])
+            elif path=="/health":
+                result=dict(name="squeeze-radar",pid=os.getpid(),time=monitor.view.get("time"))
+            else:
+                match=re.fullmatch(r"/api/(evidence|scores)/([\w]+)(?:/(\d{13}))?",unquote(path))
+                if not match or match[2] not in monitor.info:
+                    return self.send_error(404)
+                db=sqlite3.connect(monitor.path)
+                db.row_factory=sqlite3.Row
+                try:
+                    db.execute("BEGIN")
+                    if match[1]=="scores":
+                        result=[dict(r) for r in db.execute(
+                            "SELECT time,value FROM degenview_scores WHERE symbol=? ORDER BY time",(match[2],))]
+                    else:
+                        result=evidence(db,match[2],int(match[3] or 0))
+                finally:
+                    db.close()
+                if result is None:
+                    return self.send_error(404)
+            return self.respond("application/json",dump(result).encode())
+    return Local
+
+
+if __name__=="__main__":
+    os.umask(0o077)
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--db",type=Path,default=DEFAULT)
+    parser.add_argument("--port",type=int,default=18745)
+    parser.add_argument("--watch",action="store_true")
+    args=parser.parse_args()
+    args.db.parent.mkdir(parents=True,exist_ok=True)
+    connect(args.db).close()
+    monitor=Monitor(args.db)
+    monitor.full=not args.watch
+    server=ThreadingHTTPServer(("127.0.0.1",args.port),handler(monitor))
+    threading.Thread(target=monitor.run,daemon=True).start()
+    print("Squeeze Radar listening on",args.port,flush=True)
+    server.serve_forever()

@@ -1,0 +1,161 @@
+import AppKit
+import WebKit
+
+let base = URL(string: "http://127.0.0.1:18745")!
+let began = Date().timeIntervalSince1970 * 1000
+
+final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
+    var window: NSWindow!
+    var web: WKWebView!
+    var worker: Process?
+    var loaded = false
+    var closing = false
+    var polling = false
+    var seen = Set<String>()
+    var toast: NSPanel?
+    var attempts = 0
+    var restarted = Date.distantPast
+    let background = CommandLine.arguments.contains("--background")
+
+    func applicationDidFinishLaunching(_ note: Notification) {
+        let menu = NSMenu()
+        let first = NSMenuItem()
+        menu.addItem(first)
+        let commands = NSMenu()
+        commands.addItem(withTitle:"Show Squeeze Radar", action:#selector(showWindow), keyEquivalent:"0").target=self
+        commands.addItem(withTitle:"Hide", action:#selector(NSApplication.hide(_:)), keyEquivalent:"h")
+        commands.addItem(withTitle:"Close Window and Keep Monitoring", action:#selector(NSWindow.performClose(_:)), keyEquivalent:"w")
+        commands.addItem(.separator())
+        commands.addItem(withTitle:"Quit Squeeze Radar", action:#selector(NSApplication.terminate(_:)), keyEquivalent:"q")
+        first.submenu = commands
+        let edit = NSMenuItem()
+        menu.addItem(edit)
+        let editMenu = NSMenu(title:"编辑")
+        for (label,selector,key) in [("复制","copy:","c"),("粘贴","paste:","v"),("全选","selectAll:","a")] {
+            editMenu.addItem(withTitle:label, action:Selector(selector), keyEquivalent:key)
+        }
+        edit.submenu=editMenu
+        NSApp.mainMenu=menu
+        let size=NSScreen.main?.visibleFrame.size ?? NSSize(width:1280,height:850)
+        let rect=NSRect(x:0,y:0,width:min(1390,size.width*0.94),height:min(960,size.height*0.9))
+        window=NSWindow(contentRect:rect,styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false)
+        window.title="Squeeze Radar · Community"
+        window.isReleasedWhenClosed=false
+        window.minSize=NSSize(width:760,height:540)
+        window.appearance=NSAppearance(named:.darkAqua)
+        web=WKWebView(frame:rect)
+        web.navigationDelegate=self
+        window.contentView=web
+        window.center()
+        window.setFrameAutosaveName("SqueezeRadar")
+        message("Connecting to the local market service…")
+        if !background {showWindow()}
+        startWorker()
+        Timer.scheduledTimer(withTimeInterval:2,repeats:true){ [weak self] _ in self?.poll() }
+    }
+
+    func message(_ text:String) {
+        web.loadHTMLString("<body style='background:#0b1016;color:#71e9bc;font:18px -apple-system;padding:8%'><h2>Squeeze Radar</h2>\(text)</body>",baseURL:nil)
+    }
+
+    func startWorker() {
+        if closing || worker?.isRunning==true {return}
+        if Date().timeIntervalSince(restarted)>180 {attempts=0}
+        if attempts>=3 {
+            message("采集服务启动失败。请检查本机端口 18745 是否被占用，退出后重新打开。")
+            return
+        }
+        restarted=Date()
+        attempts+=1
+        let job=Process()
+        job.executableURL=Bundle.main.resourceURL!.appendingPathComponent("service/squeeze-service")
+        job.standardOutput=FileHandle.nullDevice
+        job.standardError=FileHandle.nullDevice
+        job.terminationHandler={ [weak self] _ in
+            DispatchQueue.main.asyncAfter(deadline:.now()+3) {
+                guard let self=self, !self.closing else{return}
+                self.loaded=false
+                self.startWorker()
+            }
+        }
+        worker=job
+        do {try job.run()} catch {message("未能打开采集服务，请检查应用是否完整。")}
+    }
+
+    func poll() {
+        guard !polling,let task=worker,task.isRunning else{return}
+        polling=true
+        let path=loaded ? "/api/events" : "/health"
+        var req=URLRequest(url:base.appendingPathComponent(path))
+        req.timeoutInterval=4
+        req.cachePolicy = .reloadIgnoringLocalCacheData
+        URLSession.shared.dataTask(with:req){ [weak self] data,_,_ in
+            DispatchQueue.main.async {
+                guard let self=self else{return}
+                self.polling=false
+                guard let d=data,let obj=try? JSONSerialization.jsonObject(with:d) else{return}
+                if !self.loaded,let health=obj as? [String:Any],health["pid"] as? Int32 == task.processIdentifier {
+                    self.loaded=true
+                    self.web.load(URLRequest(url:base.appendingPathComponent("signals")))
+                } else if let events=obj as? [[String:Any]] {
+                    self.notify(events)
+                }
+            }
+        }.resume()
+    }
+
+    func notify(_ events:[[String:Any]]) {
+        let now=Date().timeIntervalSince1970*1000
+        var lines=[String]()
+        for event in events {
+            guard let id=event["id"] as? String,let t=event["created"] as? Double,
+                  let name=event["symbol"] as? String,let detail=event["text"] as? String,
+                  let isLive=event["live"] as? Bool, t>=began,now-t<15000,!seen.contains(id) else{continue}
+            seen.insert(id)
+            lines.append("\(isLive ? "Live / unconfirmed" : "1H close") · \(name)\n\(detail)")
+        }
+        seen.formIntersection(Set(events.compactMap{$0["id"] as? String}))
+        guard !lines.isEmpty else{return}
+        toast?.orderOut(nil)
+        let panel=NSPanel(contentRect:NSRect(x:0,y:0,width:376,height:106), styleMask:[.nonactivatingPanel,.borderless],backing:.buffered,defer:false)
+        panel.level = .floating
+        panel.isOpaque=false
+        panel.backgroundColor = .clear
+        panel.collectionBehavior=[.canJoinAllSpaces,.fullScreenAuxiliary,.transient]
+        let view=NSView(frame:panel.contentView!.bounds)
+        view.wantsLayer=true
+        view.layer?.backgroundColor=NSColor(srgbRed:0.07,green:0.13,blue:0.16,alpha:0.98).cgColor
+        view.layer?.cornerRadius=14
+        let more=lines.count==1 ? "" : " · Total \(lines.count) alerts"
+        let label=NSTextField(wrappingLabelWithString:"Squeeze Radar\(more)\n"+lines[0])
+        label.font = .systemFont(ofSize:14,weight:.medium)
+        label.textColor = .white
+        label.frame=NSRect(x:16,y:9,width:344,height:83)
+        view.addSubview(label)
+        view.addGestureRecognizer(NSClickGestureRecognizer(target:self,action:#selector(showWindow)))
+        panel.contentView=view
+        if let r=NSScreen.main?.visibleFrame {panel.setFrameTopLeftPoint(NSPoint(x:r.maxX-395,y:r.maxY-14))}
+        toast=panel
+        panel.orderFrontRegardless()
+        DispatchQueue.main.asyncAfter(deadline:.now()+7){ [weak panel] in panel?.orderOut(nil) }
+    }
+
+    @objc func showWindow() {
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps:true)
+    }
+    func applicationShouldHandleReopen(_ sender:NSApplication,hasVisibleWindows flag:Bool)->Bool {
+        showWindow()
+        return true
+    }
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender:NSApplication)->Bool {false}
+    func applicationWillTerminate(_ note:Notification) {
+        closing=true
+        if worker?.isRunning==true {worker?.terminate()}
+    }
+}
+let app=NSApplication.shared
+let delegate=App()
+app.setActivationPolicy(.regular)
+app.delegate=delegate
+app.run()
