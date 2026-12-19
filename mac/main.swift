@@ -40,8 +40,8 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         first.submenu = commands
         let edit = NSMenuItem()
         menu.addItem(edit)
-        let editMenu = NSMenu(title:"编辑")
-        for (label,selector,key) in [("复制","copy:","c"),("粘贴","paste:","v"),("全选","selectAll:","a")] {
+        let editMenu = NSMenu(title:"Edit")
+        for (label,selector,key) in [("Copy","copy:","c"),("Paste","paste:","v"),("Select All","selectAll:","a")] {
             editMenu.addItem(withTitle:label, action:Selector(selector), keyEquivalent:key)
         }
         edit.submenu=editMenu
@@ -53,7 +53,10 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         window.isReleasedWhenClosed=false
         window.minSize=NSSize(width:760,height:540)
         window.appearance=NSAppearance(named:.darkAqua)
-        web=WKWebView(frame:rect)
+        let config=WKWebViewConfiguration()
+        config.applicationNameForUserAgent="SqueezeRadarMac"
+        web=WKWebView(frame:rect,configuration:config)
+        web.underPageBackgroundColor=NSColor(srgbRed:0.067,green:0.071,blue:0.082,alpha:1)
         web.navigationDelegate=self
         window.contentView=web
         window.center()
@@ -65,14 +68,14 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     }
 
     func message(_ text:String) {
-        web.loadHTMLString("<body style='background:#0b1016;color:#71e9bc;font:18px -apple-system;padding:8%'><h2>Squeeze Radar</h2>\(text)</body>",baseURL:nil)
+        web.loadHTMLString("<body style='background:#111215;color:#b6bbc5;font:14px -apple-system;padding:8%'><h2 style='color:#edf0f6'>Squeeze Radar</h2>\(text)</body>",baseURL:nil)
     }
 
     func startWorker() {
         if closing || worker?.isRunning==true {return}
         if Date().timeIntervalSince(restarted)>180 {attempts=0}
         if attempts>=3 {
-            message("采集服务启动失败。请检查本机端口 18745 是否被占用，退出后重新打开。")
+            message("Service unavailable. Check port 18745 and restart the app.")
             return
         }
         restarted=Date()
@@ -89,7 +92,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
             }
         }
         worker=job
-        do {try job.run()} catch {message("未能打开采集服务，请检查应用是否完整。")}
+        do {try job.run()} catch {message("Could not start the market service. Check the app installation.")}
     }
 
     func poll() {
@@ -134,8 +137,10 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         panel.collectionBehavior=[.canJoinAllSpaces,.fullScreenAuxiliary,.transient]
         let view=NSView(frame:panel.contentView!.bounds)
         view.wantsLayer=true
-        view.layer?.backgroundColor=NSColor(srgbRed:0.07,green:0.13,blue:0.16,alpha:0.98).cgColor
-        view.layer?.cornerRadius=14
+        view.layer?.backgroundColor=NSColor(srgbRed:0.115,green:0.12,blue:0.14,alpha:0.98).cgColor
+        view.layer?.cornerRadius=10
+        view.layer?.borderWidth=1
+        view.layer?.borderColor=NSColor.white.withAlphaComponent(0.14).cgColor
         let more=lines.count==1 ? "" : " · Total \(lines.count) alerts"
         let label=NSTextField(wrappingLabelWithString:"Squeeze Radar\(more)\n"+lines[0])
         label.font = .systemFont(ofSize:14,weight:.medium)

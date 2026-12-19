@@ -10,7 +10,7 @@ import re
 import sqlite3
 import threading
 import time
-from engine import (H, VENUE, MODEL, WATCH, window, close, compact, dump, json,
+from engine import (H, VENUE, MODEL, WATCH, window, close, compact, dump, json, num,
                     deliver, stored, preview_events, row, fmt)
 from fast import history, pulse
 from feed import watchlist, Public, fetch, apply, stream, ingest, discover, clock
@@ -141,7 +141,7 @@ class Monitor:
                 with db:
                     self.publish(db)
             except Exception as exc:
-                self.error="行情同步待恢复 · "+type(exc).__name__
+                self.error="Feed interrupted · "+type(exc).__name__
                 print(self.error,flush=True)
                 self.view={**self.view,"error":self.error}
             self.stop.wait(max(.05,1-(time.monotonic()-start)))
@@ -163,9 +163,17 @@ def bars(db,s,period,now):
         if not all(group):
             result.append(dict(t=t))
             continue
-        result.append(dict(t=t,o=float(group[0][1]),h=max(float(b[2]) for b in group),
-                           l=min(float(b[3]) for b in group),c=float(group[-1][4]),
-                           v=sum(float(b[7]) for b in group)))
+        bar=dict(t=t,o=float(group[0][1]),h=max(float(b[2]) for b in group),
+                 l=min(float(b[3]) for b in group),c=float(group[-1][4]),
+                 v=sum(float(b[7]) for b in group))
+        # Both series are five-minute snapshots, never forward-filled.
+        if period != "1m":
+            for kind,field in (("oi","sumOpenInterest"),("ls","longShortRatio")):
+                sample=row(db,s,kind,t)
+                value=num(json.loads(sample["payload"]).get(field)) if sample else None
+                if value is not None:
+                    bar[kind]=value
+        result.append(bar)
     return result
 
 

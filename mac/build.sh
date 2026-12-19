@@ -16,5 +16,5 @@ swift mac/icon.swift build/Radar.iconset
 ditto build/backend/squeeze-service "$app/Contents/Resources/service"
 codesign --force --deep --sign - "$app"
 codesign --verify --deep --strict --verbose=2 "$app"
-ditto -c -k --keepParent "$app" "dist/Squeeze-Radar-0.3.0-macOS-arm64.zip"
+ditto -c -k --keepParent "$app" "dist/Squeeze-Radar-0.4.0-macOS-arm64.zip"
 shasum -a 256 dist/*.zip

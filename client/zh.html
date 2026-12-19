@@ -7,17 +7,31 @@
 <script defer src="/zh.js"></script><script defer src="/zh-desk.js"></script>
 </head>
 <body>
-<header><div class="brand"><svg viewBox="0 0 40 40" width="36" fill="none" stroke="currentColor" stroke-width="2"><circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="10" opacity=".5"/><path d="M20 20L32 8M20 3v5M3 20h5M20 32v5M32 20h5"/><circle cx="20" cy="20" r="3" fill="currentColor"/><circle cx="11" cy="15" r="2" fill="currentColor"/></svg>
-<b>Squeeze Radar</b><span>轧空雷达</span></div>
-<div class="right"><a href="/signals?lang=en" class="up">English</a><a class="contact" href="https://t.me/xiangzhang1" target="_blank" rel="noopener noreferrer">开发者 · Telegram @xiangzhang1</a><span id="status">正在连接</span><time id="clock"></time><button id="rules">提醒规则</button></div></header>
-<main>
-<div class="headline"><div><p class="eyebrow">BINANCE &nbsp; / &nbsp; USDT 永续</p><h1>异动观察台</h1></div>
-<div class="tabs"><button data-mode="live" class="on">盘中预警</button><button data-mode="closed">1H 收盘</button></div></div>
-<div class="strip" id="strip">正在核对交易对与时间窗口…</div>
+<header>
+  <div class="brand"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M28 11a13 13 0 1 1-7-7M23 14a7 7 0 1 1-5-5M16 16 29 3"/><circle cx="16" cy="16" r="2" fill="currentColor"/></svg>Squeeze Radar</div>
+  <nav><button data-mode="live" class="on" aria-pressed="true">盘中预警</button><button data-mode="closed" aria-pressed="false">1H 收盘</button></nav>
+  <div class="right"><a href="/signals?lang=en" class="up">English</a><span id="gaps"></span><span id="status">正在连接</span><time id="clock"></time><button id="rules"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><path d="M10 9v5m0-9v2"/></svg>提醒规则</button></div>
+</header>
+<div id="strip" aria-live="off">正在核对交易对与时间窗口…</div>
 <div id="error" role="status"></div>
-<div class="layout"><section><div class="row"><h2 id="subtitle">市场扫描</h2><div class="filters"><input id="search" type="search" placeholder="搜索合约" aria-label="搜索合约"><select id="scope" aria-label="范围"><option value="all">全市场</option><option value="fast">仅异动</option><option value="watch">重点关注</option></select><select aria-label="排序" id="sort"><option value="early">异动优先</option><option value="speed">5m 涨幅优先</option><option value="score">排序分优先</option><option value="oi">OI 增幅优先</option></select><button id="layout">卡片视图</button></div></div><div id="cards"></div><div id="pages"></div></section>
-<aside><div id="inspect"></div><div class="row"><h2>异动记录</h2><small>北京时间</small></div><div id="events"></div></aside></div>
-<footer>v0.3.0 · 2026-12-19 01:13 UTC+8 · 仅供研究 · 排序分为试验规则满足度，不能推断盈利概率或操作者身份。盘中数据会变化，点火以完整小时收盘为准。</footer>
-</main><dialog><div class="row"><h2 id="title"></h2><button id="dismiss" aria-label="关闭">✕</button></div><div id="detail"></div></dialog>
+<main>
+<section class="panel markets">
+  <div class="tools">
+    <nav id="scopes"><button data-scope="all" class="on">全市场</button><button data-scope="fast">仅异动</button><button data-scope="watch">自选</button></nav>
+    <div class="filters">
+      <label class="find"><svg viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.8"/><path d="m12.4 12.4 5 5"/></svg><input id="search" type="search" placeholder="搜索合约" aria-label="搜索合约"><kbd>/</kbd></label>
+      <select aria-label="排序" id="sort"><option value="early">异动优先</option><option value="last">价格</option><option value="price">1H 涨幅</option><option value="speed">5m 涨幅</option><option value="score">评分</option><option value="oi">2H OI</option><option value="ls">多空比</option><option value="symbol">合约</option></select>
+      <button id="layout" class="icon" aria-label="卡片视图"></button>
+    </div>
+  </div>
+  <div id="heads"></div><div id="cards"></div><div id="pages"></div>
+</section>
+<aside>
+  <section id="inspect" class="panel"></section>
+  <section id="recent" class="panel"><div class="row"><h2>异动记录</h2><small>北京时间</small></div><div id="events"></div></section>
+</aside>
+</main>
+<footer><span>Squeeze Radar　v0.4.0　·　2026-12-19 17:15 UTC+8</span><span>仅供研究 · 盘中信号未确认，评分仅用于排序</span><a class="contact" href="https://t.me/xiangzhang1" target="_blank" rel="noopener noreferrer">开发者 · Telegram @xiangzhang1 ↗</a></footer>
+<dialog aria-labelledby="title"><div class="row titlebar"><h2 id="title"></h2><button id="dismiss" class="icon" aria-label="关闭">✕</button></div><div id="detail"></div></dialog>
 <div id="toast" role="status" hidden></div>
 </body></html>

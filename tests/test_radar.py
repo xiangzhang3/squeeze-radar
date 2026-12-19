@@ -189,5 +189,29 @@ class Radar(unittest.TestCase):
         self.assertEqual(bars(self.db,S,"5m",T)[-1]["v"],60)
         self.assertEqual(bars(self.db,S,"1m",T-1)[-1]["c"],102)
 
+    def test_chart_uses_exact_quantity_and_ratio(self):
+        self.seed()
+        candle=bars(self.db,S,"1h",T+H-1)[-1]
+        self.assertEqual(candle["t"],T)
+        self.assertEqual(candle["oi"],104)
+        self.assertEqual(candle["ls"],float(json.loads(row(self.db,S,"ls",T)["payload"])["longShortRatio"]))
+        self.assertNotIn("oi",bars(self.db,S,"1h",T-H)[-1])
+
+    def test_no_forward_fill_or_future_chart_stats(self):
+        for i in range(10):
+            self.save("minute",T-i*MINUTE,bar(T-i*MINUTE,interval=MINUTE))
+        self.save("oi",T-FIVE,dict(symbol=S,timestamp=T-FIVE,sumOpenInterest="11"))
+        self.save("ls",T,dict(symbol=S,timestamp=T,longShortRatio="1.4"))
+        candles=bars(self.db,S,"5m",T)
+        self.assertEqual(candles[-2]["oi"],11)
+        self.assertNotIn("oi",candles[-1])
+        self.assertNotIn("ls",candles[-2])
+        self.assertEqual(candles[-1]["ls"],1.4)
+        self.assertNotIn("ls",bars(self.db,S,"1m",T)[-1])
+
+    def test_missing_candle_never_attaches_timed_stats(self):
+        self.seed()
+        self.assertEqual(bars(self.db,S,"15m",T)[-1],{"t":T})
+
 if __name__=="__main__":
     unittest.main()

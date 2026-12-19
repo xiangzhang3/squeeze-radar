@@ -50,7 +50,7 @@ def inventory(m):
                 for s,item in funding.items():
                     put(db,s,"funding",item["time"],item,ROOT+FUNDING,clock())
         except Exception as exc:
-            m.error="合约或费率更新待恢复 · "+type(exc).__name__
+            m.error="Metadata or funding update delayed · "+type(exc).__name__
         m.stop.wait(60)
     group.set()
 
@@ -98,5 +98,5 @@ def reconcile(m):
                 if m.notify:
                     deliver(db,send,clock)
         except Exception as exc:
-            m.error="补采待重试 · "+type(exc).__name__
+            m.error="Backfill retry pending · "+type(exc).__name__
             m.stop.wait(2)
