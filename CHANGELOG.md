@@ -2,9 +2,9 @@
 
 Times in UTC+8 · 时间均为北京时间
 
-## v0.5.0 · 2026-12-20 21:11
+## [v0.5.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.5.0) · 2026-12-20 21:22
 
-Source only · 仅源码
+[Windows x64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.5.0/Squeeze-Radar-0.5.0-Windows-x64-Setup.exe) · [Mac arm64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.5.0/Squeeze-Radar-0.5.0-macOS-arm64.dmg)
 
 - Windows x64 joins macOS on the same scanner. The Windows installer adds a tray icon, background alerts and optional launch at sign-in.
 - Find contracts across all markets from any tab. Try BTC, BTC/USDT or btc-usdt, move with the arrow keys and press Enter to open the chart.
