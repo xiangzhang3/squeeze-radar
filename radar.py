@@ -1,5 +1,6 @@
 """Squeeze Radar · localhost-only client and market worker."""
 import argparse
+import alerts
 from market import inventory, reconcile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -78,11 +79,14 @@ class Monitor:
         self.errors={}
         self.full=True
         self.funding={}
+        self.started=clock()
+        self.depth_queue=queue.Queue(maxsize=40)
     def publish(self, db):
         now=clock()
         end=now-now%H
         minute=now-now%60000
         cards=[]
+        probes=alerts.confirmed(db,now,self.started)
         symbols=tuple(self.info)
         focused=set(watchlist(symbols))
         fresh=0
@@ -103,6 +107,11 @@ class Monitor:
             pulse(db,live,now,cached[1])
             if valid:
                 preview_events(db,live,now)
+                hits=alerts.crossings(db,live)
+                if hits:
+                    job=alerts.save(db,live,now,hits)
+                    if job:
+                        probes.append(job)
             if valid and live["updated"]:
                 fresh+=1
             funding=self.funding.get(s)
@@ -110,15 +119,19 @@ class Monitor:
                 funding=None
             cards.append(dict(symbol=s,live=compact(live),closed=compact(prior),funding=funding,
                               warnings=self.errors.get(s,[]),verified=bool(valid),watch=s in focused))
-        events=[summary(r) for r in db.execute("""SELECT * FROM events WHERE delivery!='history'
-                    ORDER BY created DESC LIMIT 64""")]
+        events=alerts.summaries(db)
+        for job in probes:
+            try:
+                self.depth_queue.put_nowait(job)
+            except queue.Full:
+                break
         self.view=dict(time=now,verified=self.verified,count=self.count,cards=cards,
                        events=events,error=self.error,model=MODEL,fresh=fresh,full=self.full)
 
     def run(self):
         db=connect(self.path)
         self.error=""
-        for task in (inventory,reconcile):
+        for task in (inventory,reconcile,alerts.depth_worker):
             threading.Thread(target=task,args=(self,),daemon=True).start()
         clean=0
         while not self.stop.is_set():
@@ -203,7 +216,7 @@ def handler(monitor):
             if self.headers.get("Host") not in (f"127.0.0.1:{self.server.server_port}",f"localhost:{self.server.server_port}"):
                 return self.send_error(403)
             path=self.path.split("?")[0]
-            if path in ["/","/signals","/client.css","/search.js","/client.js","/desk.js","/zh.js","/zh-desk.js"]:
+            if path in ["/","/signals","/client.css","/context.js","/search.js","/client.js","/desk.js","/zh.js","/zh-desk.js"]:
                 name="index.html" if path in ("/","/signals") else path[1:]
                 if name=="index.html" and self.path.endswith("?lang=zh"):
                     name="zh.html"
@@ -213,6 +226,27 @@ def handler(monitor):
                 result=monitor.view
             elif path=="/api/events":
                 result=monitor.view.get("events",[])
+            elif path in ("/api/alert","/api/context"):
+                opts=parse_qs(urlsplit(self.path).query)
+                db=sqlite3.connect(monitor.path)
+                db.row_factory=sqlite3.Row
+                try:
+                    db.execute("BEGIN")
+                    if path=="/api/alert":
+                        result=alerts.alert(db,opts.get("id",[""])[0])
+                    else:
+                        s=opts.get("symbol",[""])[0]
+                        mode=opts.get("mode",[""])[0]
+                        item=next((i for i in monitor.view["cards"] if i["symbol"]==s),None)
+                        if not item or mode not in ("live","closed") or not item.get(mode):
+                            return self.send_error(404)
+                        c=item[mode]
+                        extra=alerts.context(db,c,monitor.view["time"])
+                        result=dict(card=dict(c,extra=extra),book=None,reasons=[])
+                    if result is None:
+                        return self.send_error(404)
+                finally:
+                    db.close()
             elif path=="/health":
                 result=dict(name="squeeze-radar",pid=os.getpid(),time=monitor.view.get("time"))
             else:

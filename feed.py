@@ -68,7 +68,7 @@ def fetch(api, s, now, hours=8):
     rows, errors = [], []
     for kind,path,params in [
         ("minute",KLINE,dict(interval="1m",endTime=now-now%60000-1,limit=495)),
-        ("hour",KLINE,dict(interval="1h",startTime=first-21*H,endTime=t-1,limit=hours+21)),
+        ("hour",KLINE,dict(interval="1h",startTime=first-25*H,endTime=t-1,limit=hours+25)),
         ("oi",OI,dict(period="5m",startTime=first-2*H,endTime=now,limit=500)),
         ("ls",LS,dict(period="5m",startTime=first,endTime=now,limit=500))]:
         try:
@@ -115,6 +115,9 @@ def ingest(db, s, message, now):
             or k["T"]+1 != edge+interval or event < edge or event > now+2000):
         return False
     candle = [edge,k["o"],k["h"],k["l"],k["c"],k["v"],k["T"],k["q"]]
+    # Preserve the REST kline index convention. Q is quote currency, V is base.
+    if "Q" in k:
+        candle.extend([k.get("n"),k.get("V"),k["Q"]])
     url = WS+s.lower()+"@kline_"+k["i"]
     if interval == 60000:
         if k["x"] is True and edge+interval<=now:

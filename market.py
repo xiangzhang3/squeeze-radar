@@ -2,7 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
 from threading import Event, Thread
 import math
-from engine import H, WATCH, put, dump, VENUE
+from engine import H, WATCH, put, dump, VENUE, num
 from feed import ROOT, INFO, discover, stream, clock, fetch, apply
 from store import connect
 from notify import send
@@ -41,7 +41,8 @@ def inventory(m):
                 if f.get("symbol") in m.info and -2000<=clock()-f["time"]<=180000:
                     rate=float(f["lastFundingRate"])*100
                     if math.isfinite(rate):
-                        funding[f["symbol"]]=dict(rate=rate,time=f["time"],next=f["nextFundingTime"])
+                        funding[f["symbol"]]=dict(rate=rate,time=f["time"],next=f["nextFundingTime"],
+                                                  mark=num(f.get("markPrice")),index=num(f.get("indexPrice")))
             if funding:
                 # Wait for the exchange's rounded tick time before making a sample visible.
                 m.stop.wait(max(0,(max(v["time"] for v in funding.values())-clock())/1000))

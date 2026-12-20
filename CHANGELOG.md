@@ -2,6 +2,20 @@
 
 Times in UTC+8 · 时间均为北京时间
 
+## v0.6.0 · 2026-12-20 21:51
+
+Source only · 仅源码
+
+- Significant moves now open the original contract snapshot on Windows and Mac. Routine changes stay in the list.
+- Compare price, 5m and 15m quantity OI, taker flow, account positioning, funding and the distance from a 20H high. See the 24-hour return through the last complete hour.
+- Depth is sampled separately after an alert. Partial or expired data is labeled. Ranking and confirmation rules are unchanged.
+- Combine alerts per contract and stage for 30 minutes. A first confirmed close can still notify after an intrahour move.
+
+- Windows 与 Mac 仅在明显异动时弹窗，点击查看该合约的触发快照。普通变化保留在列表中。
+- 新增最近完整 24 小时涨跌、5m 和 15m 数量 OI、主动买卖、账户比变化、费率变化、突破幅度和高点回撤。
+- 异动后单独采样盘口，标注时间、部分覆盖与过期状态。保留原评分和收盘确认规则。
+- 同合约同阶段 30 分钟去重，盘中异动后仍可独立推送首次收盘确认。
+
 ## [v0.5.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.5.0) · 2026-12-20 21:22
 
 [Windows x64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.5.0/Squeeze-Radar-0.5.0-Windows-x64-Setup.exe) · [Mac arm64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.5.0/Squeeze-Radar-0.5.0-macOS-arm64.dmg)

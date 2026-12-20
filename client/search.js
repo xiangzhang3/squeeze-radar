@@ -81,7 +81,7 @@ if (typeof document!=="undefined") {
     scope="all";page=0;
     el("cards").scrollTop=0;
     choose(x.symbol);
-    if(x[mode]) detail(x.symbol);
+    if(x[mode]) openMarket(x.symbol);
   }
   input.oninput=()=>{
     index=0;choices=[];

@@ -1,7 +1,7 @@
 name: Desktop builds
 on:
   push:
-    branches: [main, codex/windows-client]
+    branches: [main, codex/windows-client, codex/market-alerts]
   pull_request:
   workflow_dispatch:
   schedule:

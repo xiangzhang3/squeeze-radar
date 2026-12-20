@@ -18,6 +18,7 @@ function show(title,html){
 }
 el("dismiss").onclick=()=>dialog.close();
 el("rules").onclick=()=>show("How alerts work",`
+<p>Desktop alerts require a breakout with OI, a 5m gain above 5%, 2H OI growth of at least 10%, a price spike with turnover, or a first confirmed close. The same market and stage have a 30-minute cooldown. Extra fields do not affect the score.</p>
 <p><b>Early alerts</b> · A new 20-hour high or a 2H quantity OI rise above 2% can trigger independently. Neither confirms a short squeeze.</p>
 <p><b>Speed</b> · Over 1, 5 and 15 minutes, use the higher of 1%, 2% or 3.5% respectively and the median plus four robust standard deviations for that contract. A 5-minute rise above 5% also triggers separately. Adaptive limits require 30 samples.</p>
 <p><b>Turnover</b> · A closed minute with at least 3× the mean turnover of the previous 20 minutes and a gain of 0.5% or more. Short alerts have a 10-minute cooldown. Breakouts and OI alerts are capped at once per condition per hour.</p>
@@ -40,7 +41,7 @@ function card(x){
   const c=x[mode], symbol=x.symbol.replace(/USDT$/,"");
   if(!c)return `<article><h3>${esc(symbol)}</h3><p>Loading closed bars…</p></article>`;
   const active=c.status==="TRIGGERED"||(c.live&&(c.fast.length||c.breakout||c.checks.oi));
-  const info=list([...(c.fast||[]),...c.reasons]);
+  const info=c.high && c.peak>c.high && c.breakout===false?tr("Below breakout","跌回前高下方"):list([...(c.fast||[]),...c.reasons]);
   const missing=c.missing.length?" · Missing "+list(c.missing):"";
   return `<article data-open="${esc(x.symbol)}" class="${active?"active":""}">
   <div class="row"><div><h3>${star(x)}${esc(symbol)}<small>/ USDT</small></h3><span class="pill ${c.live?"dim":active?"accent":"dim"}">${stage(c)}</span></div><div style="text-align:right"><div class="score">${c.score??"—"}<small> / 100</small></div><small>${c.live?"Provisional":"Closed"} · Coverage ${c.coverage}%</small></div></div>
@@ -51,14 +52,13 @@ function card(x){
   <p class="reason">${info||"No conditions met"}${missing}</p>
   <div class="scores"><small>Price ${time(c.updated)} · OI ${c.oi==null?"—":time(c.end)}</small><button data-symbol="${esc(x.symbol)}">${c.live?"Evidence":"Replay"} ↗</button></div></article>`;
 }
-function detail(s){
-  const current=data.cards.find(x=>x.symbol===s);const c=current?.[mode];if(!c)return;
+function detail(s,packet=null){
+  const c=packet?.card||data?.cards.find(x=>x.symbol===s)?.[mode];if(!c)return;
   const rows=[["price","Price up",pct(c.price),15],["oi","OI · 2H",pct(c.oi),30],["ls","Global L/S",num(c.ls,4),15],["volume","Hourly turnover",num(c.volume),20],["breakout","Previous 20H high",price(c.high),20]];
   const rates=c.live?`<p><b>Returns / adaptive thresholds</b>　${[1,5,15].map(n=>n+"m "+pct(c.rates[n])+" / "+(c.limits[n]==null?"Missing":num(c.limits[n])+"%")).join("　")} • 5 min move above 5% also triggers independently. Minute turnover ${num(c.surge)}.</p>`:"";
-  show(s+" · "+stage(c),`${chartShell("largePlot")}<p>UTC+8 ${time(c.updated)}　Coverage ${c.coverage}%　Score ${c.score??"—"} / 100</p>
+  show(s+" · "+stage(c),`${snapshotHeader(c,packet)}${chartShell("largePlot")}${fieldPanel(c,packet)}<p>UTC+8 ${time(c.updated)}　Coverage ${c.coverage}%　Score ${c.score??"—"} / 100</p>
   <table><tr><th>Input</th><th>Value</th><th>Score</th></tr>${rows.map(([key,label,val,points])=>`<tr><td>${label}</td><td>${val}</td><td>${c.parts[key]??"—"} / ${points}</td></tr>`).join("")}</table>
   <p>Open ${price(c.start)} → ${price(c.last)}　OI ${price(c.oi0)} → ${price(c.oi1)}　As of ${time(c.end)}<br>Turnover ${price(c.quote)} USDT　Baseline ${price(c.baseline)} USDT</p>
-  <p><b>Current funding · excluded from the close</b>　${current.funding?num(current.funding.rate,4)+"% · "+time(current.funding.time)+", next funding "+time(current.funding.next):"Missing"}. Funding is collected separately from the account ratio.</p>
   ${rates}<p><b>Evidence</b>　${list([...(c.fast||[]),...c.reasons])||"None"}<br>Not met　${list(c.against)||"None"}<br>Missing　${list(c.missing)||"None"}</p>
   ${c.live?"<p>Live values can change. Select 1H close to audit the last complete hour.</p>":'<div id="audit">Replaying raw inputs…</div>'}`);
   bigChart(s,c);
@@ -138,7 +138,7 @@ function render(){
       Array.from(el("cards").querySelectorAll("[data-"+attr+"]")).find(b=>b.dataset[attr]===focus[attr])?.focus({preventScroll:true});
     }
   }
-  const logHtml=data.events.map(e=>`<button class="event" data-jump="${esc(e.symbol)}" data-mode="${e.live?"live":"closed"}" title="${esc(e.text)}"><time>${time(e.created)}</time><strong>${token(e.symbol)}</strong><span>${esc(e.text)}</span><small>${e.live?"Unconfirmed":"1H close"}</small></button>`).join("")||'<div class="empty">No new alerts</div>';
+  const logHtml=data.events.map(e=>`<button class="event" data-alert="${esc(e.id)}" data-jump="${esc(e.symbol)}" data-mode="${e.live?"live":"closed"}" title="${esc(e.text)}"><time>${time(e.created)}</time><strong>${token(e.symbol)}</strong><span>${esc(e.text)}</span><small>${e.live?"Unconfirmed":"1H close"}</small></button>`).join("")||'<div class="empty">No new alerts</div>';
   if(!el("events").matches(":active"))setHTML(el("events"),logHtml);
   const e=data.events[0];
   if(!/SqueezeRadar(Mac|Windows)/.test(window.navigator.userAgent)&&!stale&&e&&e.id!==lastToast&&e.created>=started&&Date.now()-e.created<15000){

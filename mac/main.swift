@@ -13,6 +13,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     var polling = false
     var seen = Set<String>()
     var toast: NSPanel?
+    var toastKey: String?
     var updateItem: NSMenuItem!
     var attempts = 0
     var restarted = Date.distantPast
@@ -137,17 +138,19 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     func notify(_ events:[[String:Any]]) {
         let now=Date().timeIntervalSince1970*1000
         var lines=[String]()
+        let zh = web.url?.query == "lang=zh"
         for event in events {
             guard let id=event["id"] as? String,let t=event["created"] as? Double,
-                  let name=event["symbol"] as? String,let detail=event["text"] as? String,
+                  let name=event["symbol"] as? String,let detail=event[zh ? "zh" : "text"] as? String,
                   let isLive=event["live"] as? Bool, t>=began,now-t<15000,!seen.contains(id) else{continue}
+            if lines.isEmpty { toastKey = id }
             seen.insert(id)
-            lines.append("\(isLive ? "Live / unconfirmed" : "1H close") · \(name)\n\(detail)")
+            lines.append("\(isLive ? (zh ? "盘中未确认" : "Live / unconfirmed") : (zh ? "1H 收盘" : "1H close")) · \(name)\n\(detail)")
         }
         seen.formIntersection(Set(events.compactMap{$0["id"] as? String}))
         guard !lines.isEmpty else{return}
         toast?.orderOut(nil)
-        let panel=NSPanel(contentRect:NSRect(x:0,y:0,width:376,height:106), styleMask:[.nonactivatingPanel,.borderless],backing:.buffered,defer:false)
+        let panel=NSPanel(contentRect:NSRect(x:0,y:0,width:396,height:132), styleMask:[.nonactivatingPanel,.borderless],backing:.buffered,defer:false)
         panel.level = .floating
         panel.isOpaque=false
         panel.backgroundColor = .clear
@@ -162,14 +165,22 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         let label=NSTextField(wrappingLabelWithString:"Squeeze Radar\(more)\n"+lines[0])
         label.font = .systemFont(ofSize:14,weight:.medium)
         label.textColor = .white
-        label.frame=NSRect(x:16,y:9,width:344,height:83)
+        label.frame=NSRect(x:16,y:9,width:364,height:111)
         view.addSubview(label)
-        view.addGestureRecognizer(NSClickGestureRecognizer(target:self,action:#selector(showWindow)))
+        view.addGestureRecognizer(NSClickGestureRecognizer(target:self,action:#selector(openAlert)))
         panel.contentView=view
-        if let r=NSScreen.main?.visibleFrame {panel.setFrameTopLeftPoint(NSPoint(x:r.maxX-395,y:r.maxY-14))}
+        if let r=NSScreen.main?.visibleFrame {panel.setFrameTopLeftPoint(NSPoint(x:r.maxX-414,y:r.maxY-14))}
         toast=panel
         panel.orderFrontRegardless()
         DispatchQueue.main.asyncAfter(deadline:.now()+7){ [weak panel] in panel?.orderOut(nil) }
+    }
+
+    @objc func openAlert() {
+        showWindow()
+        toast?.orderOut(nil)
+        guard let key = toastKey, let bytes = try? JSONEncoder().encode(key),
+              let arg = String(data:bytes,encoding:.utf8) else {return}
+        web.evaluateJavaScript("window.openAlert?.(" + arg + ")")
     }
 
     @objc func showWindow() {

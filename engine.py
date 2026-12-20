@@ -132,6 +132,7 @@ def window(db, s, t, live=False):
                 score=score, parts=parts, checks=checks, missing=missing,
                 coverage=round((6-len(missing))*100/6), reasons=reasons, against=against,
                 points=prices[::-1]+[last], refs=refs,
+                **({"peak":num(bar[2]) if bar else None} if live else {}),
                 updated=(current["event"] if current else None) if live else t if bar else None)
 
 

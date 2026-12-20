@@ -32,6 +32,7 @@ internal sealed class Radar : Form
     bool quitting;
     readonly bool skipUpdate;
     string pending;
+    string lastAlert;
     readonly Label loading = new Label {
         Text = "Squeeze Radar    /    Connecting…", Dock = DockStyle.Fill,
         TextAlign = ContentAlignment.MiddleCenter, ForeColor = Color.Gainsboro
@@ -100,7 +101,13 @@ internal sealed class Radar : Form
         tray.ContextMenuStrip.Items.Add(toggle);
         tray.ContextMenuStrip.Items.Add("Quit", null, (s,e) => Quit());
         tray.DoubleClick += (s,e) => Reveal();
-        tray.BalloonTipClicked += (s,e) => Reveal();
+        tray.BalloonTipClicked += async (s,e) => {
+            Reveal();
+            if (lastAlert != null && web.CoreWebView2 != null && !quitting) {
+                try { await web.CoreWebView2.ExecuteScriptAsync("window.openAlert?.(" + json.Serialize(lastAlert) + ")"); }
+                catch (InvalidOperationException) { }
+            }
+        };
         tray.Visible = !test;
         FormClosing += (s,e) => {
             if (!quitting && e.CloseReason == CloseReason.UserClosing)
@@ -199,7 +206,7 @@ internal sealed class Radar : Form
             if (smoke) {
                 for (int i=0; i<100; ++i) {
                     await Task.Delay(200);
-                    if (await core.ExecuteScriptAsync("Boolean(document.querySelector('#search') && document.querySelector('#pages button') && typeof render==='function')") == "true")
+                    if (await core.ExecuteScriptAsync("Boolean(document.querySelector('#search') && document.querySelector('#pages button') && typeof render==='function' && typeof window.openAlert==='function' && typeof fieldPanel==='function')") == "true")
                     { Quit(); return; }
                 }
                 throw new IOException("Scanner view failed to load.");
@@ -226,6 +233,7 @@ internal sealed class Radar : Form
     public sealed class Alert {
         public string id { get; set; }
         public string symbol { get; set; }
+        public string zh { get; set; }
         public string text { get; set; }
         public long created { get; set; }
         public bool live { get; set; }
@@ -241,7 +249,10 @@ internal sealed class Radar : Form
         if (fresh.Count == 0) return;
         foreach (var item in fresh) seen[item.id] = item.created;
         var first = fresh[0];
-        tray.ShowBalloonTip(7000, first.symbol + (first.live ? " · Unconfirmed" : " · 1H close"),
-            first.text + (fresh.Count > 1 ? "  (+" + (fresh.Count-1) + ")" : ""), ToolTipIcon.Info);
+        lastAlert = first.id;
+        bool chinese = web.Source?.Query == "?lang=zh";
+        string stage = first.live ? (chinese ? " · 盘中未确认" : " · Unconfirmed") : (chinese ? " · 1H 收盘" : " · 1H close");
+        tray.ShowBalloonTip(7000, first.symbol + stage,
+            (chinese ? first.zh : first.text) + (fresh.Count > 1 ? "  (+" + (fresh.Count-1) + ")" : ""), ToolTipIcon.Info);
     }
 }

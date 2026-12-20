@@ -12,7 +12,7 @@ Watch Binance USDT perpetual crypto markets from Windows or Mac. See sudden move
 
 - **Windows 10/11 x64** · Download the Setup EXE and verify its SHA-256 below. Run the per-user installer. It needs .NET Framework 4.8 and the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Launch at sign-in and a desktop shortcut are optional. Close the window to keep monitoring, double-click the system tray icon to reopen, or choose **Quit** to stop.
 - **Apple Silicon, macOS 14+** · Quit the old version, open the DMG and drag Squeeze Radar into Applications. Close the window to keep monitoring. Quit the app to stop.
-- **First install** · Install v0.5.0 manually to enable launch updates. Windows builds are unsigned. Mac builds use local ad hoc signing and are not notarized. Your operating system may block them. Keep system protections enabled. Source instructions are below.
+- **First install** · For an older version without the updater, install the latest package manually. Windows builds are unsigned. Mac builds use local ad hoc signing and are not notarized. Your operating system may block them. Keep system protections enabled. Source instructions are below.
 
 ### Launch updates and privacy
 
@@ -26,12 +26,19 @@ Press / or Ctrl+K (⌘K on Mac). Search by coin or pair, for example `btc`, `BTC
 
 Choose **中文** to switch languages. Star a market to change the local watchlist. The initial list and each page contain 30 contracts. The packaged scanner monitors all eligible contracts. Choose 1m, 5m, 15m or 1h to compare up to 24 completed candles. Quantity OI and global account L/S use exact closing samples at 5m and above. Missing intervals remain blank. Select **1H close → Replay** to inspect raw observations.
 
+## Which alerts interrupt me?
+
+Most changes update the list quietly. The desktop apps notify on a breakout above the previous 20 completed hours with qualifying 2H quantity OI, a 5-minute gain above 5%, 2H quantity OI growth of at least 10%, or an adaptive price spike paired with a completed minute gaining at least 0.5% on at least 3× its previous 20-minute average turnover. A newly confirmed hourly close is a separate stage. Each device merges repeated alerts for the same contract and stage for 30 minutes.
+
+Click an alert for its saved snapshot. The regular market row opens a fresh view. Short OI windows end at the same 5-minute observation as 2H OI. The 24-hour return ends at the last complete hour. Taker share uses quote amounts over five complete minutes. Missing inputs stay pending. Funding and account positioning are independent. The saved order book uses up to 100 levels per side, sampled after an alert. Amounts inside ±0.1% of the midpoint are in USDT. A ≥ sign marks partial coverage. Snapshots older than five seconds expire. Displayed depth does not guarantee fills. These extra fields do not change scoring.
+
 ## Release history
 
 Times are UTC+8. A source-only row shows its source update time. Installer rows use the GitHub publication time.
 
 | Updated | Version | Download | Highlights |
 | --- | --- | --- | --- |
+| 2026-12-20 21:51 | v0.6.0 | Source only | Significant moves now open the original contract snapshot on Windows and Mac. Routine changes stay in the list. |
 | 2026-12-20 21:22 | [v0.5.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.5.0) | [Windows x64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.5.0/Squeeze-Radar-0.5.0-Windows-x64-Setup.exe) · [Mac arm64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.5.0/Squeeze-Radar-0.5.0-macOS-arm64.dmg) | Windows x64 joins macOS on the same scanner. The Windows installer adds a tray icon, background alerts and optional launch at sign-in. |
 | 2026-12-19 17:20 | v0.4.0 | Source only | Graphite workspace, blue selection, sortable columns, local favorites and aligned turnover, quantity OI and account L/S charts. |
 | 2026-12-19 01:20 | [v0.3.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.3.0) | [Mac arm64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.3.0/Squeeze-Radar-0.3.0-macOS-arm64.dmg) | 30 contracts per page and watchlist, larger charts with four intervals and a developer contact link. |
@@ -61,7 +68,7 @@ The optional source command `python dot_brief.py preview` formats significant ev
 
 ## Verify downloads
 
-Compare the full hash with `Get-FileHash -Algorithm SHA256 .\Squeeze-Radar-0.5.0-Windows-x64-Setup.exe` in PowerShell or `shasum -a 256 ~/Downloads/Squeeze-Radar-0.5.0-macOS-arm64.dmg` on Mac, adjusting the file name for your version.
+Compare the full hash with `Get-FileHash -Algorithm SHA256 .\Squeeze-Radar-0.6.0-Windows-x64-Setup.exe` in PowerShell or `shasum -a 256 ~/Downloads/Squeeze-Radar-0.6.0-macOS-arm64.dmg` on Mac, adjusting the file name for your version.
 
 ```text
 9c28b5dc465307dc01940c263083e587651ae19b1a9503bee7b08a8957d37939  Squeeze-Radar-0.5.0-Windows-x64-Setup.exe
@@ -83,7 +90,7 @@ c9a1b36f8423743f5d63dd27ecaab62e7113f38142f7877241b6612a5f082836  Squeeze-Radar-
 
 - **Windows 10/11 x64**　核对上方 SHA-256 后运行 Setup.exe。需要 .NET Framework 4.8 和 [WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。可选登录时自动启动。关窗口后继续监控，双击托盘图标重新打开，右键选择 **Quit** 完全退出。
 - **Mac**　适用 Apple Silicon、macOS 14 及以上。先退出旧版，将 DMG 中的应用拖到“应用程序”。Windows 版未签名，Mac 版仅本地签名、未经 Apple 公证。系统可能阻止打开，请保留系统安全保护。
-- **本次手动安装 v0.5.0**　以后完全退出再打开，默认向 GitHub 检查正式版。只有版本更高、平台匹配、大小和 SHA-256 校验通过才安装并重开。离线或校验失败继续用原版。关闭窗口后再打开不触发更新。Mac 安装位置需可写。系统权限和安全提示仍然有效。校验值和软件包均来自 GitHub，哈希不能单独证明发布者身份。
+- **v0.5.0 起支持启动更新**　没有更新器的旧版本需手动安装最新版。以后完全退出再打开，默认向 GitHub 检查正式版。只有版本更高、平台匹配、大小和 SHA-256 校验通过才安装并重开。离线或校验失败继续用原版。关闭窗口后再打开不触发更新。Mac 安装位置需可写。系统权限和安全提示仍然有效。校验值和软件包均来自 GitHub，哈希不能单独证明发布者身份。
 - **隐私**　可在 Windows 托盘或 Mac 应用菜单中取消勾选 **Update on launch**。行情来自币安，更新请求访问 GitHub。客户端不向开发者上报设备标识、安装事件、搜索记录、账户信息或自选。GitHub 下载统计包含重复下载和自动更新，无法代表安装人数。
 
 ### 使用
@@ -94,12 +101,19 @@ c9a1b36f8423743f5d63dd27ecaab62e7113f38142f7877241b6612a5f082836  Squeeze-Radar-
 
 公开示例以小时价涨、两小时数量 OI 增幅严格大于 2%、全球账户多空比不高于 0.90 为收盘确认条件。盘中异动标为未确认，资金费率独立展示，评分仅供排序。休眠、注销、断网会中断采集。源码附带单币简报预览工具，无预设收件人或外发连接。[构建及发布说明](CONTRIBUTING.md)。
 
+### 哪些变化会弹窗
+
+日常变化只刷新列表。盘中提醒包括突破前 20 根完整小时线高点且 2H 数量 OI 达标、5 分钟涨幅严格超过 5%、2H 数量 OI 增幅达到 10%，以及短时涨速达到单币门槛同时放量。放量要求上一完整分钟涨幅至少 0.5%，成交额至少为此前 20 分钟均值的 3 倍。每台设备按合约和阶段去重 30 分钟。首次收盘确认可另发。
+
+点击提醒打开触发时的快照，点普通行情行查看当前数据。短周期 OI 和 2H 数量 OI 共用统计端点。24H 涨跌截至最近完整小时。主动买入占比按最近五根完整分钟线的成交金额计算。盘口在提醒后限频采样，两侧各最多 100 档，显示距中间价 ±0.1% 的挂单额。≥ 表示下限，超过 5 秒标为过期。挂单随时可能变化，不能保证成交。扩展字段不改变分数或收盘条件。
+
 ### 版本时间线
 
 时间均为北京时间。安装包用 GitHub 发布时间，仅源码版本用代码更新时间。
 
 | 更新时间 | 版本 | 下载 | 主要变化 |
 | --- | --- | --- | --- |
+| 2026-12-20 21:51 | v0.6.0 | 仅源码 | Windows 与 Mac 仅在明显异动时弹窗，点击查看该合约的触发快照。普通变化保留在列表中。 |
 | 2026-12-20 21:22 | [v0.5.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.5.0) | [Windows x64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.5.0/Squeeze-Radar-0.5.0-Windows-x64-Setup.exe) · [Mac arm64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.5.0/Squeeze-Radar-0.5.0-macOS-arm64.dmg) | 新增 Windows x64 客户端，与 Mac 共用行情和评分逻辑。支持托盘、后台提醒和可选的登录自启。 |
 | 2026-12-19 17:20 | v0.4.0 | 仅源码 | 石墨灰界面、蓝色选中态、表头排序、本机自选和与 K 线对齐的成交额、数量 OI、账户多空比。 |
 | 2026-12-19 01:20 | [v0.3.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.3.0) | [Mac arm64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.3.0/Squeeze-Radar-0.3.0-macOS-arm64.dmg) | 默认每页及自选均为 30 个合约，新增四周期大图和开发者联系方式。 |

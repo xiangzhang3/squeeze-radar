@@ -13,7 +13,7 @@ function star(x){
 }
 function lineItem(x){
   const c=x[mode],key=esc(x.symbol);
-  const reason=!c?"正在补采":!c.live?stage(c):c.fast.length?labels[c.fast[0]]:c.breakout?"突破前高":c.checks.oi?"OI 跳升":c.missing.length?"数据待核":"观察中";
+  const reason=c?.high&&c.peak>c.high&&c.breakout===false?tr("Below breakout","跌回前高下方"):!c?"正在补采":!c.live?stage(c):c.fast.length?labels[c.fast[0]]:c.breakout?"突破前高":c.checks.oi?"OI 跳升":c.missing.length?"数据待核":"观察中";
   return `<div class="entry ${x.symbol===selected?"chosen":""}">${star(x)}
     <button class="asset" data-asset="${key}" aria-pressed="${x.symbol===selected}">
     <span class="ticker">${token(x.symbol)}<small class="${isMove(c)?"accent":""}">${reason}</small></span>
@@ -150,7 +150,7 @@ let modalPlot;
 function bigChart(s,c){
   modalPlot?.destroy();
   modalPlot=mountPlot(el("largePlot"),...sidePlot.settings());
-  modalPlot.update(s,c.live?0:c.time);
+  modalPlot.update(s,c.extra?c.time:(c.live?0:c.time));
 }
 dialog.addEventListener("close",()=>{modalPlot?.destroy();modalPlot=null});
 function inspect(x){
@@ -197,7 +197,7 @@ el("scopes").onclick=e=>{
   const value=e.target.closest("[data-scope]")?.dataset.scope;if(!value)return;
   scope=value;resetPage();
 };
-el("inspect").onclick=e=>{if(e.target.closest("#why,#expand"))detail(selected)};
+el("inspect").onclick=e=>{if(e.target.closest("#why,#expand"))openMarket(selected)};
 document.addEventListener("click",e=>{
   const key=e.target.closest("[data-star]")?.dataset.star;
   if(key){
@@ -207,14 +207,8 @@ document.addEventListener("click",e=>{
     localStorage.setItem("sr-watch-v4",JSON.stringify(custom));render();return;
   }
   const n=e.target.closest("[data-asset],[data-open]");
-  if(n){const s=n.dataset.asset||n.dataset.open;choose(s);detail(s)}
+  if(n){const s=n.dataset.asset||n.dataset.open;choose(s);openMarket(s)}
 });
-el("events").onclick=e=>{
-  const n=e.target.closest("[data-jump]");
-  if(n&&data.cards.some(x=>x.symbol===n.dataset.jump)){
-    mode=n.dataset.mode;syncMode();choose(n.dataset.jump,true);detail(n.dataset.jump);
-  }
-};
 document.addEventListener("keydown",e=>{
   if(dialog.open||e.metaKey||e.ctrlKey||e.target.matches("input,select,textarea"))return;
   if(e.key==="/"){e.preventDefault();el("search").focus();return}

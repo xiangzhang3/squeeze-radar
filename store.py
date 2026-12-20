@@ -35,6 +35,13 @@ def connect(path):
       id TEXT PRIMARY KEY, symbol TEXT, boundary INTEGER, reasons TEXT, snapshot TEXT,
       delivery TEXT NOT NULL, created INTEGER NOT NULL, sent INTEGER
     );
+    CREATE TABLE IF NOT EXISTS desktop_alerts (
+      id TEXT PRIMARY KEY, symbol TEXT NOT NULL, model TEXT NOT NULL, live INTEGER NOT NULL,
+      created INTEGER NOT NULL, reasons TEXT NOT NULL, snapshot TEXT NOT NULL,
+      book TEXT, book_raw TEXT
+    );
+    CREATE INDEX IF NOT EXISTS desktop_recent ON desktop_alerts(model,created DESC);
+    CREATE INDEX IF NOT EXISTS desktop_stage ON desktop_alerts(symbol,model,live,created DESC);
     CREATE TABLE IF NOT EXISTS crossings(id TEXT PRIMARY KEY, active INTEGER NOT NULL);
     CREATE INDEX IF NOT EXISTS event_created ON events(created DESC);
     CREATE INDEX IF NOT EXISTS event_time ON events(boundary DESC);
