@@ -32,3 +32,15 @@ Name: "{userdesktop}\Squeeze Radar"; Filename: "{app}\SqueezeRadar.exe"; Tasks: 
 Name: "{userstartup}\Squeeze Radar"; Filename: "{app}\SqueezeRadar.exe"; Parameters: "--background"; Tasks: startup
 [Run]
 Filename: "{app}\SqueezeRadar.exe"; Description: "Open Squeeze Radar"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\SqueezeRadar.exe"; Parameters: "--updated"; Flags: nowait; Check: AutoForeground
+Filename: "{app}\SqueezeRadar.exe"; Parameters: "--updated --background"; Flags: nowait; Check: AutoBackground
+
+[Code]
+function AutoBackground: Boolean;
+begin
+  Result := (ExpandConstant('{param:RADARUPDATE|0}') = '1') and (ExpandConstant('{param:BACKGROUND|0}') = '1');
+end;
+function AutoForeground: Boolean;
+begin
+  Result := (ExpandConstant('{param:RADARUPDATE|0}') = '1') and not AutoBackground;
+end;

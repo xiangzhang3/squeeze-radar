@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
+using System.Security.Cryptography;
+using System.Text.RegularExpressions;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
@@ -28,27 +30,48 @@ internal sealed class Radar : Form
     readonly EventWaitHandle wake;
     Process worker;
     bool quitting;
+    readonly bool skipUpdate;
+    string pending;
+    readonly Label loading = new Label {
+        Text = "Squeeze Radar    /    Connecting…", Dock = DockStyle.Fill,
+        TextAlign = ContentAlignment.MiddleCenter, ForeColor = Color.Gainsboro
+    };
     static long Now() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
     [STAThread]
     static int Main(string[] args)
     {
         bool test = Array.IndexOf(args, "--smoke") >= 0;
+        string installer = null;
+        bool hidden = Array.IndexOf(args, "--background") >= 0;
+        bool skip = Array.IndexOf(args, "--updated") >= 0;
         using (var mutex = new Mutex(true, Single, out bool first))
         using (var show = new EventWaitHandle(false, EventResetMode.AutoReset, Single + ".Show"))
         {
             if (!first) { if (!test) show.Set(); return test ? 2 : 0; }
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            using (var app = new Radar(show, test, Array.IndexOf(args, "--background") >= 0))
+            using (var app = new Radar(show, test, hidden, skip)) {
                 Application.Run(app);
-            return Environment.ExitCode;
+                installer = app.pending;
+            }
+            mutex.ReleaseMutex();
         }
+        if (installer != null) {
+            try {
+                string options = "/SILENT /NORESTART /SP- /RADARUPDATE=1" + (hidden ? " /BACKGROUND=1" : "");
+                Process.Start(new ProcessStartInfo(installer,options) { UseShellExecute=true });
+            } catch (Exception) {
+                Process.Start(Application.ExecutablePath, "--updated" + (hidden ? " --background" : ""));
+            }
+        }
+        return Environment.ExitCode;
     }
 
-    Radar(EventWaitHandle show, bool test, bool hidden)
+    Radar(EventWaitHandle show, bool test, bool hidden, bool skip)
     {
         smoke = test;
+        skipUpdate = skip;
         wake = show;
         background = hidden;
         folder = test ? Path.Combine(Path.GetTempPath(), "RadarTest-" + Guid.NewGuid()) :
@@ -61,9 +84,20 @@ internal sealed class Radar : Form
         MinimumSize = new Size(760,540);
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Controls.Add(web);
+        Controls.Add(loading);
+        loading.BringToFront();
         tray.Icon = Icon;
         tray.ContextMenuStrip = new ContextMenuStrip();
         tray.ContextMenuStrip.Items.Add("Open Squeeze Radar", null, (s,e) => Reveal());
+        var off = Path.Combine(folder,"updates-off");
+        var toggle = new ToolStripMenuItem("Update on launch") { Checked = !File.Exists(off), CheckOnClick = true };
+        toggle.Click += (s,e) => {
+            try {
+                if (toggle.Checked) File.Delete(off);
+                else File.WriteAllText(off, "");
+            } catch (Exception) { toggle.Checked = !File.Exists(off); }
+        };
+        tray.ContextMenuStrip.Items.Add(toggle);
         tray.ContextMenuStrip.Items.Add("Quit", null, (s,e) => Quit());
         tray.DoubleClick += (s,e) => Reveal();
         tray.BalloonTipClicked += (s,e) => Reveal();
@@ -89,10 +123,43 @@ internal sealed class Radar : Form
     void Reveal() { Show(); if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal; Activate(); }
     void Quit() { quitting = true; Close(); }
 
+    string CheckRelease(string binary)
+    {
+        try {
+            var current = typeof(Radar).Assembly.GetName().Version.ToString(3);
+            using (var proc = Process.Start(new ProcessStartInfo(binary, "--check-release " + current) {
+                UseShellExecute=false, RedirectStandardOutput=true, CreateNoWindow=true
+            })) {
+                if (!proc.WaitForExit(105000)) { proc.Kill(); return null; }
+                if (proc.ExitCode != 0) return null;
+                var pkg = json.Deserialize<Dictionary<string,string>>(proc.StandardOutput.ReadToEnd());
+                if (pkg == null || !Regex.IsMatch(pkg["version"],@"^\d+\.\d+\.\d+$") ||
+                    new Version(pkg["version"]) <= new Version(current) ||
+                    pkg["name"] != "Squeeze-Radar-" + pkg["version"] + "-Windows-x64-Setup.exe") return null;
+                var path = Path.Combine(folder,"Updates",pkg["name"]);
+                using (var file = File.OpenRead(path))
+                using (var hash = SHA256.Create()) {
+                    var actual = BitConverter.ToString(hash.ComputeHash(file)).Replace("-","").ToLowerInvariant();
+                    return actual == pkg["sha256"] ? path : null;
+                }
+            }
+        } catch (Exception) { return null; }
+    }
+
     async Task StartAsync()
     {
         try {
             Directory.CreateDirectory(folder);
+            if (background) Hide();
+            var binary = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "service", "squeeze-service.exe");
+            var off = Path.Combine(folder,"updates-off");
+            if (!smoke && !skipUpdate && !File.Exists(off)) {
+                loading.Text = "Squeeze Radar    /    Checking for updates…";
+                var candidate = await Task.Run(() => CheckRelease(binary));
+                if (quitting) return;
+                if (candidate != null && !File.Exists(off)) { pending = candidate; Quit(); return; }
+                loading.Text = "Squeeze Radar    /    Connecting…";
+            }
             var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(folder, "WebView2"));
             await web.EnsureCoreWebView2Async(env);
             if (quitting) return;
@@ -110,7 +177,6 @@ internal sealed class Radar : Form
                 if (e.Uri != Origin+"/signals" && e.Uri != Origin+"/signals?lang=zh") e.Cancel = true;
             };
             core.PermissionRequested += (s,e) => e.State = CoreWebView2PermissionState.Deny;
-            var binary = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "service", "squeeze-service.exe");
             string args = "--parent " + Process.GetCurrentProcess().Id;
             if (smoke) args += " --offline --db \"" + Path.Combine(folder, "test.db") + "\"";
             worker = Process.Start(new ProcessStartInfo(binary, args) {
@@ -128,6 +194,7 @@ internal sealed class Radar : Form
             }
             if (quitting) return;
             if (!ready) throw new IOException("Check that local port 18745 is free.");
+            loading.Visible = false;
             core.Navigate(Origin+"/signals");
             if (smoke) {
                 for (int i=0; i<100; ++i) {
@@ -137,7 +204,6 @@ internal sealed class Radar : Form
                 }
                 throw new IOException("Scanner view failed to load.");
             }
-            if (background) Hide();
             while (!quitting) {
                 if (wake.WaitOne(0)) Reveal();
                 if (worker.HasExited) throw new IOException("The market process stopped. Restart the app.");

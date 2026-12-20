@@ -1,4 +1,4 @@
-name: Windows desktop
+name: Desktop builds
 on:
   push:
     branches: [main, codex/windows-client]
@@ -28,4 +28,24 @@ jobs:
         with:
           name: windows-x64
           path: dist/*-Setup.exe
+          if-no-files-found: error
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          architecture: arm64
+      - run: python -m pip install -r requirements.txt "pyinstaller>=6.15,<7"
+      - run: python -m unittest discover -s tests -v
+      - run: node tests/search.test.js
+      - run: PYTHON="$(which python)" bash mac/build.sh
+      - uses: actions/upload-artifact@v6
+        with:
+          name: macos-arm64
+          path: dist/*.dmg
           if-no-files-found: error

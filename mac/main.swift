@@ -13,6 +13,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     var polling = false
     var seen = Set<String>()
     var toast: NSPanel?
+    var updateItem: NSMenuItem!
     var attempts = 0
     var restarted = Date.distantPast
     let background = CommandLine.arguments.contains("--background")
@@ -35,6 +36,9 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         commands.addItem(withTitle:"Show Squeeze Radar", action:#selector(showWindow), keyEquivalent:"0").target=self
         commands.addItem(withTitle:"Hide", action:#selector(NSApplication.hide(_:)), keyEquivalent:"h")
         commands.addItem(withTitle:"Close Window and Keep Monitoring", action:#selector(NSWindow.performClose(_:)), keyEquivalent:"w")
+        updateItem = commands.addItem(withTitle:"Update on Launch", action:#selector(toggleUpdates), keyEquivalent:"")
+        updateItem.target=self
+        updateItem.state=Update.enabled ? .on : .off
         commands.addItem(.separator())
         commands.addItem(withTitle:"Quit Squeeze Radar", action:#selector(NSApplication.terminate(_:)), keyEquivalent:"q")
         first.submenu = commands
@@ -63,8 +67,21 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         window.setFrameAutosaveName("SqueezeRadar")
         message("Connecting to the local market service…")
         if !background {showWindow()}
-        startWorker()
+        message("Checking for updates…")
+        DispatchQueue.global(qos:.userInitiated).async {
+            let installed = (try? Update.installIfNewer()) ?? false
+            DispatchQueue.main.async {
+                if installed { NSApp.terminate(nil); return }
+                self.message("Connecting to the local market service…")
+                self.startWorker()
+            }
+        }
         Timer.scheduledTimer(withTimeInterval:2,repeats:true){ [weak self] _ in self?.poll() }
+    }
+
+    @objc func toggleUpdates() {
+        try? Update.toggle()
+        updateItem.state=Update.enabled ? .on : .off
     }
 
     func message(_ text:String) {

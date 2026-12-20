@@ -265,7 +265,15 @@ if __name__=="__main__":
     parser.add_argument("--watch",action="store_true")
     parser.add_argument("--offline", action="store_true", help="serve an empty view without contacting exchanges")
     parser.add_argument("--parent", type=int, help=argparse.SUPPRESS)
+    parser.add_argument("--check-release", help=argparse.SUPPRESS)
     args=parser.parse_args()
+    if args.check_release:
+        from updater import check
+        try:
+            print(dump(check(community_folder(), args.check_release)), flush=True)
+        except Exception:
+            print("null", flush=True)
+        raise SystemExit(0)
     if os.name == "nt" and args.parent:
         threading.Thread(target=watch_parent,args=(args.parent,),daemon=True).start()
     args.db.parent.mkdir(parents=True,exist_ok=True)
