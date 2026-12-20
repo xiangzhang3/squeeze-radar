@@ -1,5 +1,17 @@
 [
   {
+    "version": "0.6.1",
+    "updated": "2026-12-20 22:09",
+    "en": [
+      "Buffer slightly early final candles until the exchange boundary and prioritize missing five-minute taker data.",
+      "Preserve older event snapshots, limit repair requests by contract and keep incomplete evidence pending."
+    ],
+    "zh": [
+      "收盘包提前抵达时，等到收盘时间再入库。优先补齐最近完整 5 分钟的主动成交数据。",
+      "按合约限次补采，保留原始事件快照，缺数仍标为待核。"
+    ]
+  },
+  {
     "version": "0.6.0",
     "updated": "2026-12-20 21:51",
     "en": [

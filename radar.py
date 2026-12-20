@@ -1,7 +1,7 @@
 """Squeeze Radar · localhost-only client and market worker."""
 import argparse
 import alerts
-from market import inventory, reconcile
+from market import inventory, reconcile, repair_flow
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit, parse_qs
@@ -131,7 +131,7 @@ class Monitor:
     def run(self):
         db=connect(self.path)
         self.error=""
-        for task in (inventory,reconcile,alerts.depth_worker):
+        for task in (inventory,reconcile,alerts.depth_worker,repair_flow):
             threading.Thread(target=task,args=(self,),daemon=True).start()
         clean=0
         while not self.stop.is_set():
@@ -148,13 +148,13 @@ class Monitor:
                         if m["s"] not in self.info:
                             continue
                         if m["k"]["x"]:
-                            ingest(db,m["s"],m,now)
+                            ingest(db,m["s"],m,clock())
                         elif m["s"] not in latest or m["E"]>latest[m["s"]]["E"]:
                             latest[m["s"]]=m
                     for s,m in latest.items():
                         ingest(db,s,m,clock())
                     if now>clean:
-                        for kind,age in (("sample",20*60000),("tick",2*H),("minute",12*H),("funding",48*H)):
+                        for kind,age in (("sample",20*60000),("tick",2*H),("minute",12*H),("minute_flow",12*H),("funding",48*H)):
                             db.execute("DELETE FROM raw WHERE kind=? AND ts<?",(kind,now-age))
                         clean=now+30000
                 with db:

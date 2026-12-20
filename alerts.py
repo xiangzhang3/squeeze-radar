@@ -74,6 +74,12 @@ def context(db, c, received):
     day = raw("hour",hour-24*H)
     observations = samples(db,s,"minute",minute-20*MINUTE,minute,cutoff)
     bars = {ts:b for ts,(b,_) in observations.items()}
+    for when in range(flow_end-FIVE+MINUTE,flow_end+1,MINUTE):
+        base=bars.get(when)
+        if base and (len(base)<=10 or base[10] is None):
+            extra=raw("minute_flow",when)
+            if extra and extra[0]==base[0] and extra[6]==base[6] and num(extra[7],True)==num(base[7],True):
+                bars[when]=extra
     mins = [bars.get(minute-i*MINUTE) for i in range(21)]
     surge = None
     if all(mins):

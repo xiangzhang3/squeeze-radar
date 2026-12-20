@@ -101,3 +101,39 @@ def reconcile(m):
         except Exception as exc:
             m.error="Backfill retry pending · "+type(exc).__name__
             m.stop.wait(2)
+
+
+def repair_flow(m):
+    """Bounded gap repair, independent of the slower all-market OI cycle."""
+    from feed import missing_flow, recover_flow, FIVE
+    db=connect(m.path)
+    attempted={}
+    last=0
+    while not m.stop.is_set():
+        now=clock()
+        end=now-now%FIVE
+        if end!=last:
+            last=end
+            attempted.clear()
+        if not m.info or now-m.verified>=180000 or now-end<7000:
+            m.stop.wait(1)
+            continue
+        missing=[]
+        try:
+            missing=missing_flow(db,m.info,end)
+            for s in missing:
+                if m.stop.is_set() or clock()>=end+FIVE or clock()-m.verified>=180000:
+                    break
+                if s not in m.info or attempted.get(s,0)>=2:
+                    continue
+                attempted[s]=attempted.get(s,0)+1
+                try:
+                    if recover_flow(db,m.api,s,end):
+                        m.baselines.pop(s,None)
+                except (ValueError,KeyError,TypeError,IndexError,OverflowError,OSError):
+                    pass
+                m.stop.wait(.12)
+        except Exception as exc:
+            m.error="Minute repair delayed · "+type(exc).__name__
+        m.stop.wait(12 if missing else 30)
+    db.close()

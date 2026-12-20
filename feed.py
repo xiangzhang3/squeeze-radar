@@ -146,9 +146,64 @@ def stream(symbols, inbox, reconnect, stop):
                 while not stop.is_set():
                     m = json.loads(ws.recv(timeout=75))["data"]
                     if m.get("e") == "kline" and m["s"] in symbols and (m["k"]["i"]=="1h" or m["k"]["x"] is True):
+                        if not wait_for_close(m,stop):
+                            continue
                         inbox.put(m)
                         delay=1
         except Exception as exc:
             print("WS",type(exc).__name__,flush=True)
             stop.wait(delay)
             delay=min(45,delay*2)
+
+
+def wait_for_close(message, stop):
+    """Delay only an exchange-final packet, never manufacture a close."""
+    k = message["k"]
+    if not k["x"]:
+        return True
+    boundary = int(k["T"])+1
+    ahead = max(boundary, int(message["E"]))-clock()
+    if ahead > 2000:
+        return False
+    if ahead>0 and stop.wait((ahead+1)/1000):
+        return False
+    return clock() >= boundary
+
+
+def missing_flow(db, symbols, end):
+    """Find gaps in just the most recent complete five-minute slot."""
+    complete = {s for s,n in db.execute("""SELECT symbol,COUNT(DISTINCT ts)
+        FROM raw WHERE venue=? AND kind IN ('minute','minute_flow') AND ts>? AND ts<=?
+        AND json_extract(payload,'$[10]') IS NOT NULL GROUP BY symbol""",
+        (VENUE,end-FIVE,end)) if n==5}
+    return sorted(set(symbols)-complete,key=lambda s:(s not in WATCH,s))
+
+
+def recover_flow(db, api, s, end):
+    """Fetch exactly five closed minutes for the requested symbol and slot."""
+    params=dict(symbol=s,interval="1m",startTime=end-FIVE,endTime=end-1,limit=5)
+    if end%FIVE or end>clock():
+        return False
+    rows=api(KLINE,**params)
+    received=clock()
+    url=requests.Request("GET",ROOT+KLINE,params=params).prepare().url
+    if not isinstance(rows,list) or len(rows)!=5 or received>=end+FIVE:
+        return False
+    for i,bar in enumerate(rows):
+        ts=end-FIVE+(i+1)*60000
+        if (not isinstance(bar,list) or len(bar)<11 or bar[0]!=ts-60000 or bar[6]!=ts-1 or
+                not 0<=float(bar[10])<=float(bar[7]) or not float(bar[7])<float("inf")):
+            return False
+    with db:
+        for bar in rows:
+            ts=bar[6]+1
+            old=row(db,s,"minute",ts)
+            if not old:
+                put(db,s,"minute",ts,bar,url,received)
+            else:
+                prior=json.loads(old["payload"])
+                if ((len(prior)<=10 or prior[10] is None) and
+                        float(prior[7])==float(bar[7]) and prior[0]==bar[0] and prior[6]==bar[6]):
+                    # Supplement legacy WS rows without rewriting any old evidence.
+                    put(db,s,"minute_flow",ts,bar,url,received)
+    return True

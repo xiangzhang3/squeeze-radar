@@ -38,6 +38,7 @@ Times are UTC+8. A source-only row shows its source update time. Installer rows 
 
 | Updated | Version | Download | Highlights |
 | --- | --- | --- | --- |
+| 2026-12-20 22:09 | v0.6.1 | Source only | Buffer slightly early final candles until the exchange boundary and prioritize missing five-minute taker data. |
 | 2026-12-20 22:03 | [v0.6.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.6.0) | [Windows x64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.6.0/Squeeze-Radar-0.6.0-Windows-x64-Setup.exe) · [Mac arm64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.6.0/Squeeze-Radar-0.6.0-macOS-arm64.dmg) | Significant moves now open the original contract snapshot on Windows and Mac. Routine changes stay in the list. |
 | 2026-12-20 21:22 | [v0.5.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.5.0) | [Windows x64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.5.0/Squeeze-Radar-0.5.0-Windows-x64-Setup.exe) · [Mac arm64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.5.0/Squeeze-Radar-0.5.0-macOS-arm64.dmg) | Windows x64 joins macOS on the same scanner. The Windows installer adds a tray icon, background alerts and optional launch at sign-in. |
 | 2026-12-19 17:20 | v0.4.0 | Source only | Graphite workspace, blue selection, sortable columns, local favorites and aligned turnover, quantity OI and account L/S charts. |
@@ -68,7 +69,7 @@ The optional source command `python dot_brief.py preview` formats significant ev
 
 ## Verify downloads
 
-Compare the full hash with `Get-FileHash -Algorithm SHA256 .\Squeeze-Radar-0.6.0-Windows-x64-Setup.exe` in PowerShell or `shasum -a 256 ~/Downloads/Squeeze-Radar-0.6.0-macOS-arm64.dmg` on Mac, adjusting the file name for your version.
+Compare the full hash with `Get-FileHash -Algorithm SHA256 .\Squeeze-Radar-0.6.1-Windows-x64-Setup.exe` in PowerShell or `shasum -a 256 ~/Downloads/Squeeze-Radar-0.6.1-macOS-arm64.dmg` on Mac, adjusting the file name for your version.
 
 ```text
 79563302c51f6444bdc6c5497bfe5caf9fb0b6d98d855d4dc4bd882ddcc9bdae  Squeeze-Radar-0.6.0-Windows-x64-Setup.exe
@@ -115,6 +116,7 @@ c9a1b36f8423743f5d63dd27ecaab62e7113f38142f7877241b6612a5f082836  Squeeze-Radar-
 
 | 更新时间 | 版本 | 下载 | 主要变化 |
 | --- | --- | --- | --- |
+| 2026-12-20 22:09 | v0.6.1 | 仅源码 | 收盘包提前抵达时，等到收盘时间再入库。优先补齐最近完整 5 分钟的主动成交数据。 |
 | 2026-12-20 22:03 | [v0.6.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.6.0) | [Windows x64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.6.0/Squeeze-Radar-0.6.0-Windows-x64-Setup.exe) · [Mac arm64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.6.0/Squeeze-Radar-0.6.0-macOS-arm64.dmg) | Windows 与 Mac 仅在明显异动时弹窗，点击查看该合约的触发快照。普通变化保留在列表中。 |
 | 2026-12-20 21:22 | [v0.5.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.5.0) | [Windows x64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.5.0/Squeeze-Radar-0.5.0-Windows-x64-Setup.exe) · [Mac arm64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.5.0/Squeeze-Radar-0.5.0-macOS-arm64.dmg) | 新增 Windows x64 客户端，与 Mac 共用行情和评分逻辑。支持托盘、后台提醒和可选的登录自启。 |
 | 2026-12-19 17:20 | v0.4.0 | 仅源码 | 石墨灰界面、蓝色选中态、表头排序、本机自选和与 K 线对齐的成交额、数量 OI、账户多空比。 |

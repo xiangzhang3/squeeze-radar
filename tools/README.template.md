@@ -63,7 +63,7 @@ The optional source command `python dot_brief.py preview` formats significant ev
 
 ## Verify downloads
 
-Compare the full hash with `Get-FileHash -Algorithm SHA256 .\Squeeze-Radar-0.6.0-Windows-x64-Setup.exe` in PowerShell or `shasum -a 256 ~/Downloads/Squeeze-Radar-0.6.0-macOS-arm64.dmg` on Mac, adjusting the file name for your version.
+Compare the full hash with `Get-FileHash -Algorithm SHA256 .\Squeeze-Radar-0.6.1-Windows-x64-Setup.exe` in PowerShell or `shasum -a 256 ~/Downloads/Squeeze-Radar-0.6.1-macOS-arm64.dmg` on Mac, adjusting the file name for your version.
 
 ```text
 @@CHECKS@@
