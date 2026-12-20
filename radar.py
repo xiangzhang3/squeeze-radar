@@ -18,7 +18,13 @@ from store import connect
 from notify import LABELS, send
 
 CLIENT = Path(__file__).parent/"client"
-DEFAULT = Path.home()/"Library"/"Application Support"/"Squeeze Radar Community"/"market.db"
+def community_folder():
+    if os.name == "nt":
+        return Path(os.environ.get("LOCALAPPDATA") or Path.home()/"AppData"/"Local")/"Squeeze Radar Community"
+    return Path.home()/"Library"/"Application Support"/"Squeeze Radar Community"
+
+
+DEFAULT = community_folder()/"market.db"
 LABELS.update(speed1="1 min spike",speed5="5 min spike",speed15="15 min spike",surge="Minute turnover spike")
 
 
@@ -237,18 +243,37 @@ def handler(monitor):
     return Local
 
 
+def watch_parent(pid):
+    """Stop the bundled scanner if its Windows desktop process disappears."""
+    import ctypes
+    from ctypes import wintypes
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+    kernel.OpenProcess.restype = wintypes.HANDLE
+    kernel.WaitForSingleObject.argtypes = (wintypes.HANDLE, wintypes.DWORD)
+    handle = kernel.OpenProcess(0x00100000, False, pid)
+    if handle:
+        kernel.WaitForSingleObject(handle, 0xFFFFFFFF)
+    os._exit(0)
+
+
 if __name__=="__main__":
     os.umask(0o077)
     parser=argparse.ArgumentParser()
     parser.add_argument("--db",type=Path,default=DEFAULT)
     parser.add_argument("--port",type=int,default=18745)
     parser.add_argument("--watch",action="store_true")
+    parser.add_argument("--offline", action="store_true", help="serve an empty view without contacting exchanges")
+    parser.add_argument("--parent", type=int, help=argparse.SUPPRESS)
     args=parser.parse_args()
+    if os.name == "nt" and args.parent:
+        threading.Thread(target=watch_parent,args=(args.parent,),daemon=True).start()
     args.db.parent.mkdir(parents=True,exist_ok=True)
     connect(args.db).close()
     monitor=Monitor(args.db)
     monitor.full=not args.watch
     server=ThreadingHTTPServer(("127.0.0.1",args.port),handler(monitor))
-    threading.Thread(target=monitor.run,daemon=True).start()
+    if not args.offline:
+        threading.Thread(target=monitor.run,daemon=True).start()
     print("Squeeze Radar listening on",args.port,flush=True)
     server.serve_forever()

@@ -7,3 +7,5 @@ __pycache__/
 *.log
 *.spec
 .DS_Store
+windows/bin/
+windows/obj/
