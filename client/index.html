@@ -5,6 +5,7 @@
 <link rel="icon" href="data:,"><title>Squeeze Radar · Community</title>
 <link rel="stylesheet" href="/client.css">
 <script defer src="/client.js"></script><script defer src="/desk.js"></script>
+<script defer src="/search.js"></script>
 </head>
 <body>
 <header>
@@ -19,7 +20,7 @@
   <div class="tools">
     <nav id="scopes"><button data-scope="all" class="on">All markets</button><button data-scope="fast">Moves</button><button data-scope="watch">Watchlist</button></nav>
     <div class="filters">
-      <label class="find"><svg viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.8"/><path d="m12.4 12.4 5 5"/></svg><input id="search" type="search" placeholder="Search" aria-label="Search"><kbd>/</kbd></label>
+      <div class="picker"><label class="find"><svg viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.8"/><path d="m12.4 12.4 5 5"/></svg><input id="search" type="search" role="combobox" aria-autocomplete="list" aria-controls="suggestions" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="Search" aria-label="Search"><kbd>/</kbd></label><div id="suggestions" role="listbox" hidden></div></div>
       <select aria-label="Sort" id="sort"><option value="early">Activity</option><option value="last">Price</option><option value="price">1H change</option><option value="speed">5m change</option><option value="score">Score</option><option value="oi">2H OI</option><option value="ls">L/S</option><option value="symbol">Market</option></select>
       <button id="layout" class="icon" aria-label="Cards"></button>
     </div>

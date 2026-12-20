@@ -114,8 +114,10 @@ function render(){
     const bonus=c.live?(c.fast.length+Number(c.breakout)+Number(c.checks.oi)):Number(c.status==="TRIGGERED");
     return (c.score??-1)+110*bonus;
   }
-  const q=el("search").value.toUpperCase().trim();
-  const filtered=data.cards.filter(x=>x.symbol.toUpperCase().includes(q)&&(scope==="all"||scope==="watch"&&watched(x)||scope==="fast"&&isMove(x[mode]))).sort((a,b)=>{
+  const q=normalizePair(el("search").value);
+  const filtered=data.cards.filter(x=>Number.isFinite(matchQuality(x.symbol,q))&&(scope==="all"||scope==="watch"&&watched(x)||scope==="fast"&&isMove(x[mode]))).sort((a,b)=>{
+    const priority=matchQuality(a.symbol,q)-matchQuality(b.symbol,q);
+    if(priority)return priority;
     const av=rank(a),bv=rank(b);
     if(av==null||bv==null)return Number(av==null)-Number(bv==null);
     return (descending?-1:1)*(sort==="symbol"?av.localeCompare(bv):av-bv);
@@ -139,7 +141,7 @@ function render(){
   const logHtml=data.events.map(e=>`<button class="event" data-jump="${esc(e.symbol)}" data-mode="${e.live?"live":"closed"}" title="${esc(e.text)}"><time>${time(e.created)}</time><strong>${token(e.symbol)}</strong><span>${esc(e.text)}</span><small>${e.live?"未确认":"1H 收盘"}</small></button>`).join("")||'<div class="empty">还没有新提醒</div>';
   if(!el("events").matches(":active"))setHTML(el("events"),logHtml);
   const e=data.events[0];
-  if(!window.navigator.userAgent.includes("SqueezeRadarMac")&&!stale&&e&&e.id!==lastToast&&e.created>=started&&Date.now()-e.created<15000){
+  if(!/SqueezeRadar(Mac|Windows)/.test(window.navigator.userAgent)&&!stale&&e&&e.id!==lastToast&&e.created>=started&&Date.now()-e.created<15000){
     lastToast=e.id;el("toast").textContent=(e.live?"盘中未确认":"小时收盘")+" · "+e.symbol+" · "+e.text;
     el("toast").hidden=false;clearTimeout(timer);timer=setTimeout(()=>el("toast").hidden=true,7000);
   }
@@ -155,13 +157,13 @@ document.querySelectorAll("header [data-mode]").forEach(b=>b.onclick=()=>{
   page=0;fixed=!!selected;mode=b.dataset.mode;el("cards").scrollTop=0;syncMode();render();
 });
 el("sort").onchange=()=>{descending=el("sort").value!=="symbol";resetPage()};
-el("search").oninput=()=>resetPage();
+
 async function refresh(){
   try{
     const res=await fetch("/api/signals",{cache:"no-store",signal:AbortSignal.timeout(5000)});
     if(!res.ok)throw Error();
     data=await res.json();disconnected=false;
   }catch{disconnected=true;el("status").textContent="正在重连";}
-  try{render()}finally{setTimeout(refresh,1800)}
+  try{render();window.refreshMatches?.()}finally{setTimeout(refresh,1800)}
 }
 window.addEventListener("DOMContentLoaded",refresh);

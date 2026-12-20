@@ -203,7 +203,7 @@ def handler(monitor):
             if self.headers.get("Host") not in (f"127.0.0.1:{self.server.server_port}",f"localhost:{self.server.server_port}"):
                 return self.send_error(403)
             path=self.path.split("?")[0]
-            if path in ["/","/signals","/client.css","/client.js","/desk.js","/zh.js","/zh-desk.js"]:
+            if path in ["/","/signals","/client.css","/search.js","/client.js","/desk.js","/zh.js","/zh-desk.js"]:
                 name="index.html" if path in ("/","/signals") else path[1:]
                 if name=="index.html" and self.path.endswith("?lang=zh"):
                     name="zh.html"

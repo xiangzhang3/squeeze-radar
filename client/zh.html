@@ -5,6 +5,7 @@
 <link rel="icon" href="data:,"><title>Squeeze Radar · 轧空雷达</title>
 <link rel="stylesheet" href="/client.css">
 <script defer src="/zh.js"></script><script defer src="/zh-desk.js"></script>
+<script defer src="/search.js"></script>
 </head>
 <body>
 <header>
@@ -19,7 +20,7 @@
   <div class="tools">
     <nav id="scopes"><button data-scope="all" class="on">全市场</button><button data-scope="fast">仅异动</button><button data-scope="watch">自选</button></nav>
     <div class="filters">
-      <label class="find"><svg viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.8"/><path d="m12.4 12.4 5 5"/></svg><input id="search" type="search" placeholder="搜索合约" aria-label="搜索合约"><kbd>/</kbd></label>
+      <div class="picker"><label class="find"><svg viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.8"/><path d="m12.4 12.4 5 5"/></svg><input id="search" type="search" role="combobox" aria-autocomplete="list" aria-controls="suggestions" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="搜索合约" aria-label="搜索合约"><kbd>/</kbd></label><div id="suggestions" role="listbox" hidden></div></div>
       <select aria-label="排序" id="sort"><option value="early">异动优先</option><option value="last">价格</option><option value="price">1H 涨幅</option><option value="speed">5m 涨幅</option><option value="score">评分</option><option value="oi">2H OI</option><option value="ls">多空比</option><option value="symbol">合约</option></select>
       <button id="layout" class="icon" aria-label="卡片视图"></button>
     </div>

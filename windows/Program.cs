@@ -158,9 +158,11 @@ internal sealed class Radar : Form
     }
 
     public sealed class Alert {
-        public string id, symbol, text;
-        public long created;
-        public bool live;
+        public string id { get; set; }
+        public string symbol { get; set; }
+        public string text { get; set; }
+        public long created { get; set; }
+        public bool live { get; set; }
     }
 
     void Notify(List<Alert> events)

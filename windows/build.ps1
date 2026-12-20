@@ -13,7 +13,7 @@ $sdk = Join-Path $nuget 'microsoft.web.webview2\1.0.3537.50'
 Copy-Item "$sdk\runtimes\win-x64\native\WebView2Loader.dll" $desktop -Force
 Copy-Item "$sdk\LICENSE*" $desktop
 Copy-Item LICENSE.accumulation-radar $desktop
-python -m PyInstaller -y --log-level WARN --onedir --name squeeze-service --specpath build --workpath build/pywork --distpath build/backend --add-data "client;client" --collect-submodules websockets --collect-data certifi radar.py
+python -m PyInstaller -y --log-level WARN --onedir --name squeeze-service --specpath build --workpath build/pywork --distpath build/backend --add-data "$PWD\client;client" --collect-submodules websockets --collect-data certifi radar.py
 if ($LASTEXITCODE) { throw 'Worker packaging failed' }
 Copy-Item build/backend/squeeze-service "$desktop\service" -Recurse
 $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
