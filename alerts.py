@@ -50,6 +50,7 @@ def context(db, c, received):
     # A closing calculation may arrive later than the exchange boundary.
     cutoff = min(t,received) if c["live"] else received
     minute = t-t%MINUTE
+    flow_end = t-t%FIVE
     hour = t-t%H
     end = c["end"]
     sources = {}
@@ -108,7 +109,7 @@ def context(db, c, received):
                 retrace=pct(peak,c["last"]) if broke else None,
                 failed=broke and c["breakout"] is False,
                 minuteFetched=max((x[1] for x in observations.values()),default=None),
-                received=received, sources=sources, **flow(bars,minute))
+                received=received, sources=sources, flowEnd=flow_end, **flow(bars,flow_end))
     return more
 
 

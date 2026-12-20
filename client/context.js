@@ -69,9 +69,9 @@ function fieldPanel(c,packet){
     line(tr("2H growth vs last alert","增幅较上次提醒"),pp(x.oiDifference,2))+
     line(tr("L/S · 1H ago → now","账户比 · 1H 前 → 本次"),num(x.lsPrevious,4)+" → "+num(c.ls,4))+
     line(tr("L/S change","账户比变化"),signedNumber(x.lsChange,4)))}
-  ${named(tr("Completed minutes","完整分钟")+" · "+time(x.minute),
-    line(tr("1m vs prior 20m","1m 成交额 / 前 20m 均值"),vol(x.surge))+
-    line(tr("5m turnover","5m 成交额"),money(x.quote5)+" USDT")+
+  ${named(tr("Turnover & flow","成交与主动买卖"),
+    line(tr("1m vs 20m","1m / 前 20m 均值")+" · "+time(x.minute),vol(x.surge))+
+    line(tr("5m turnover","5m 成交额")+" · "+time(x.flowEnd),money(x.quote5)+" USDT")+
     line(tr("Taker buy share","主动买入占比"),x.buyPct==null?empty:num(x.buyPct)+"%")+
     line(tr("Buy − sell","主动买卖额差"),(x.delta5>0?"+":"")+money(x.delta5)+" USDT"))}
   ${named(tr("Funding & basis","费率与价差")+" · "+time(f?.time),

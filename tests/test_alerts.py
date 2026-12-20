@@ -81,6 +81,17 @@ class DesktopAlerts(unittest.TestCase):
         self.assertEqual(x["funding"]["basis"],2)
         self.assertEqual(c["score"],80)
 
+    def test_five_minute_flow_uses_completed_exchange_slot(self):
+        self.seed()
+        for n in (1,2,3):
+            ts=T+n*MINUTE
+            put(self.db,S,"minute",ts,kline(ts,amount=900,buy=800),URL,ts)
+        c=self.card(T+3*MINUTE+100)
+        x=context(self.db,c,c["time"])
+        self.assertEqual(x["minute"],T+3*MINUTE)
+        self.assertEqual(x["flowEnd"],T)
+        self.assertEqual((x["quote5"],x["buyPct"],x["delta5"]),(800,43.75,-100))
+
     def test_no_cross_symbol_no_forward_fill_no_lookahead(self):
         self.seed()
         self.seed("1000DEMOUSDT")
