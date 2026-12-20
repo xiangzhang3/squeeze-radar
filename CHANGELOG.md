@@ -2,9 +2,9 @@
 
 Times in UTC+8 · 时间均为北京时间
 
-## v0.6.1 · 2026-12-20 22:09
+## [v0.6.1](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.6.1) · 2026-12-20 22:14
 
-Source only · 仅源码
+[Windows x64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.6.1/Squeeze-Radar-0.6.1-Windows-x64-Setup.exe) · [Mac arm64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.6.1/Squeeze-Radar-0.6.1-macOS-arm64.dmg)
 
 - Buffer slightly early final candles until the exchange boundary and prioritize missing five-minute taker data.
 - Preserve older event snapshots, limit repair requests by contract and keep incomplete evidence pending.
