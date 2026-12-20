@@ -1,68 +1,69 @@
 # Squeeze Radar
 
-**[Download v0.4.0 for Apple Silicon](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.4.0/Squeeze-Radar-0.4.0-macOS-arm64.dmg)** · [All releases](https://github.com/xiangzhang3/squeeze-radar/releases) · [中文说明](#中文说明)
+**v0.3.0**　[Mac arm64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.3.0/Squeeze-Radar-0.3.0-macOS-arm64.dmg)
 
-**Developer** · [Telegram @xiangzhang1](https://t.me/xiangzhang1)  
-**Build** · v0.4.0 · 2026-12-19 17:15 UTC+8
+[All releases](https://github.com/xiangzhang3/squeeze-radar/releases) · [Changelog](CHANGELOG.md) · [Downloads by version](DOWNLOADS.md) · [中文说明](#中文说明)
 
-Track unusual moves in Binance USDT perpetual crypto contracts. Live alerts show what changed. The hourly view lets you check whether the move held at the close and reproduce the ranking from its inputs. The app runs on your Mac without exchange credentials or order access.
+**Developer** · [Telegram @xiangzhang1](https://t.me/xiangzhang1)
 
-## Explore a contract
+Watch Binance USDT perpetual crypto markets from Windows or Mac. See sudden moves as they happen, then replay a completed hour against its original inputs. The scanner runs locally without registration, exchange credentials or order access.
 
-Use the top bar to check live feed coverage, hourly advances and declines, and how many contracts are ready for replay. Blue marks selections. Green and red indicate direction. Click a column to reverse its sort order. Click a star to edit your watchlist on this device. Edits affect only the display.
+## Install
 
-The chart shows up to 24 completed intervals. Select **Turnover**, **OI** or **L/S** below the quote. The OI line uses contract quantity. L/S uses global account counts. Both use samples at the exact candle close on 5m, 15m and 1h charts. The 1m chart shows turnover only. Missing values stay blank.
+- **Windows 10/11 x64** · Download the Setup EXE and verify its SHA-256 below. Run the per-user installer. It needs .NET Framework 4.8 and the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Launch at sign-in and a desktop shortcut are optional. Close the window to keep monitoring, double-click the system tray icon to reopen, or choose **Quit** to stop.
+- **Apple Silicon, macOS 14+** · Quit the old version, open the DMG and drag Squeeze Radar into Applications. Close the window to keep monitoring. Quit the app to stop.
+- **First install** · Install v0.5.0 manually to enable launch updates. Windows builds are unsigned. Mac builds use local ad hoc signing and are not notarized. Your operating system may block them. Keep system protections enabled. Source instructions are below.
 
-The table and cards show 30 contracts per page. The watchlist also starts with 30 active contracts. The full scanner continues monitoring all eligible markets. Click a contract to open a larger chart and choose **1m, 5m, 15m or 1h**. Move over a candle for open, high, low, close and USDT turnover. Only completed intervals appear. A missing minute leaves a gap instead of a fabricated candle.
+### Launch updates and privacy
 
-## Mac downloads
+After a full quit, the next launch checks the latest stable GitHub Release. Closing and reopening a background window does not count. The desktop app accepts a higher version only when the exact platform package, size and SHA-256 match the GitHub metadata. If offline or verification fails, the current version starts. A successful upgrade reopens the app. The Mac app must be in a writable Applications folder. OS permissions and security prompts still apply. GitHub is the trust source for both the release and its digest. A checksum alone cannot verify publisher identity.
 
-| Published (UTC+8) | Release | Installer | Changes |
+Turn off **Update on launch** in the Windows tray menu or the Mac application menu. Checking and downloading contacts GitHub. The scanner contacts Binance. The software sends no device ID, install event, search history, account details or watchlist to the developer. [Aggregate GitHub counts](DOWNLOADS.md) include upgrades and repeated downloads. They do not measure unique installations.
+
+## Find and compare markets
+
+Press / or Ctrl+K (⌘K on Mac). Search by coin or pair, for example `btc`, `BTC/USDT` or `BTC-USDT`. Suggestions span the loaded markets, even from Watchlist and Moves. Exact matches come first. Select with ↑ and ↓, press Enter to open the chart, or press Esc in the search field to restore the prior list. The table respects its current filter while typing.
+
+Choose **中文** to switch languages. Star a market to change the local watchlist. The initial list and each page contain 30 contracts. The packaged scanner monitors all eligible contracts. Choose 1m, 5m, 15m or 1h to compare up to 24 completed candles. Quantity OI and global account L/S use exact closing samples at 5m and above. Missing intervals remain blank. Select **1H close → Replay** to inspect raw observations.
+
+## Release history
+
+Times are UTC+8. A source-only row shows its source update time. Installer rows use the GitHub publication time.
+
+| Updated | Version | Download | Highlights |
 | --- | --- | --- | --- |
-| [GitHub](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.4.0) | [v0.4.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.4.0) | [Mac · arm64 DMG](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.4.0/Squeeze-Radar-0.4.0-macOS-arm64.dmg) | Graphite workspace, sortable columns, local favorites and synchronized turnover, quantity OI and account L/S charts. |
-| 2026-12-19 01:20 | [v0.3.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.3.0) | [Mac · arm64 DMG](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.3.0/Squeeze-Radar-0.3.0-macOS-arm64.dmg) | 30 contracts per page and watchlist, expanded candlesticks with four intervals, and a developer contact link. |
-| 2026-12-19 01:06 | [v0.2.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.2.0) | [Mac · arm64 DMG](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.2.0/Squeeze-Radar-0.2.0-macOS-arm64.dmg) | Ranked table with a card toggle, linked candlestick and turnover chart, keyboard navigation and clickable alerts. |
-| 2026-12-19 01:05 | [v0.1.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.1.0) | [Mac · arm64 DMG](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.1.0/Squeeze-Radar-0.1.0-macOS-arm64.dmg) | Card view, live alerts, hourly replay, Binance public market data and local SQLite storage. |
+| 2026-12-20 21:11 | v0.5.0 | Source only | Windows x64 joins macOS on the same scanner. The Windows installer adds a tray icon, background alerts and optional launch at sign-in. |
+| 2026-12-19 17:20 | v0.4.0 | Source only | Graphite workspace, blue selection, sortable columns, local favorites and aligned turnover, quantity OI and account L/S charts. |
+| 2026-12-19 01:20 | [v0.3.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.3.0) | [Mac arm64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.3.0/Squeeze-Radar-0.3.0-macOS-arm64.dmg) | 30 contracts per page and watchlist, larger charts with four intervals and a developer contact link. |
+| 2026-12-19 01:06 | [v0.2.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.2.0) | [Mac arm64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.2.0/Squeeze-Radar-0.2.0-macOS-arm64.dmg) | Ranked table, card layout, linked charts, keyboard controls and clickable alerts. |
+| 2026-12-19 01:05 | [v0.1.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.1.0) | [Mac arm64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.1.0/Squeeze-Radar-0.1.0-macOS-arm64.dmg) | First Mac client with live market cards, early alerts, hourly replay and local SQLite history. |
 
-These are early test builds for Apple Silicon running macOS 14 or later. They are locally signed and have not been notarized by Apple. Gatekeeper may block opening them. The source build instructions below provide another way to run the scanner.
+## Signals and data
 
-1. Download the DMG, verify the SHA-256 below and open the disk image. Drag Squeeze Radar into Applications. Quit a running copy before replacing it.
-2. Launch the app and allow several minutes for the first scan. The live and replay counts show how many contracts have usable inputs. Choose **中文** in the header for Chinese.
-3. Select a row to expand the chart. Use ↑ and ↓ to compare contracts, / to search, and the grid icon to change layouts. Select **1H close** and **Replay** to inspect raw observations.
-4. Closing the window keeps monitoring active. Quit the app to stop. Sleep, logout and network loss interrupt coverage. Recent windows are requested again when the app reconnects. The installer does not add a login item.
+- **Live** · New highs over 20 completed hours, quantity OI jumps, unusual turnover and adaptive 1, 5 and 15-minute price moves are provisional. A 5-minute gain over 5% can also trigger an alert independently.
+- **1H close** · The community example requires a positive hour, more than 2% growth in quantity OI over two hours and a global long/short account ratio at or below 0.90. Funding is independent. Missing inputs keep the result unknown.
+- **Rank** · The three checks contribute 15, 30 and 15 points. Turnover at least twice the preceding 20-hour average and a breakout contribute 20 each. A missing scoring input leaves the total blank. A score does not predict returns or establish that a squeeze occurred.
 
-## What a signal means
+The public [REST](https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data) and [WebSocket](https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/ws-streams/market) feeds take several minutes to warm up. Sleep, logout and connectivity loss interrupt coverage. The scanner attempts backfill on reconnect. Keep the read-only interface on 127.0.0.1:18745. The database lives at `%LOCALAPPDATA%\Squeeze Radar Community\market.db` or `~/Library/Application Support/Squeeze Radar Community/market.db`.
 
-- **Live alerts** track a breakout above the previous 20 completed hourly highs, a jump in quantity open interest (OI), abnormal turnover and 1, 5 or 15-minute price jumps. Rolling returns need local samples. Adaptive limits require at least 30 non-overlapping historical returns. A 5-minute gain above 5% is an independent alert.
-- **Hourly confirmation** requires a positive return from the hourly open, more than 2% growth in quantity OI over two hours and a global long/short account ratio at or below 0.90. These are example thresholds. Funding is displayed separately. A missing input keeps confirmation unknown.
-- **Rank** awards 15, 30 and 15 points for those checks plus 20 for turnover at least twice the preceding 20-hour average and 20 for a breakout. Missing scoring inputs leave the total blank. Scores do not estimate the chance of a profit. These observations cannot establish who traded or whether a squeeze occurred.
+## Run and build
 
-Market data comes from the [Binance REST API](https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data) and [WebSocket streams](https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/ws-streams/market). REST statistics update in batches. Stale or incomplete data can leave gaps. Times use UTC+8. Market data stays in `~/Library/Application Support/Squeeze Radar Community/market.db`. The read-only HTTP interface binds to the local machine on port 18745. Avoid exposing it on a network.
-
-## Run from source
-
-Use Python 3.12. Quit the bundled app first. The watchlist uses 30 example contracts, substituting other active contracts if needed. Omit `--watch` for the entire eligible market.
+Quit the desktop app first. Use Python 3.12 and Node.js 22+ for tests. In a virtual environment run the commands below. Omit `--watch` to monitor the entire eligible market. Open [the local client](http://127.0.0.1:18745/signals).
 
 ```sh
-python3.12 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m unittest discover -s tests -v
-.venv/bin/python radar.py --watch
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+node tests/search.test.js
+python radar.py --watch
 ```
 
-Open [the local scanner](http://127.0.0.1:18745/signals). Building the app additionally requires Xcode Command Line Tools and PyInstaller.
-
-```sh
-.venv/bin/python -m pip install 'pyinstaller>=6.15,<7'
-PYTHON=.venv/bin/python bash mac/build.sh
-```
+The optional source command `python dot_brief.py preview` formats significant events from the local database. It uses a ten-minute freshness window. A separate adapter can reserve messages with a 30-minute cooldown per symbol and stage. The repository ships without a recipient or messaging connection. [Build and release guide](CONTRIBUTING.md).
 
 ## Verify downloads
 
-Run `shasum -a 256 ~/Downloads/Squeeze-Radar-0.4.0-macOS-arm64.dmg` and compare the result to the corresponding line.
+Compare the full hash with `Get-FileHash -Algorithm SHA256 .\Squeeze-Radar-0.5.0-Windows-x64-Setup.exe` in PowerShell or `shasum -a 256 ~/Downloads/Squeeze-Radar-0.5.0-macOS-arm64.dmg` on Mac, adjusting the file name for your version.
 
 ```text
-12fb99a9dc2031573a11fc935322a025be14b6412fe50ea3ca4d39655c9cf4f4  Squeeze-Radar-0.4.0-macOS-arm64.dmg
 687f48c95d1a7c1cdb74bebfb1029ff78995f5286f907ece42071930e76b758c  Squeeze-Radar-0.3.0-macOS-arm64.dmg
 474221340884f25417656d8617f2d62f3c436c173e60e3b8e775ce742606b97f  Squeeze-Radar-0.2.0-macOS-arm64.dmg
 c9a1b36f8423743f5d63dd27ecaab62e7113f38142f7877241b6612a5f082836  Squeeze-Radar-0.1.0-macOS-arm64.dmg
@@ -70,28 +71,35 @@ c9a1b36f8423743f5d63dd27ecaab62e7113f38142f7877241b6612a5f082836  Squeeze-Radar-
 
 ## 中文说明
 
-**[下载 v0.4.0 · Apple Silicon](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.4.0/Squeeze-Radar-0.4.0-macOS-arm64.dmg)** · [全部版本](https://github.com/xiangzhang3/squeeze-radar/releases)
+**v0.3.0**　[Mac arm64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.3.0/Squeeze-Radar-0.3.0-macOS-arm64.dmg)
 
-**开发者** · [Telegram @xiangzhang1](https://t.me/xiangzhang1)  
-**构建时间** · 2026-12-19 17:15（北京时间）
+[全部版本](https://github.com/xiangzhang3/squeeze-radar/releases) · [更新日志](CHANGELOG.md) · [各版下载次数](DOWNLOADS.md) · [开发者 Telegram @xiangzhang1](https://t.me/xiangzhang1)
 
-顶部显示在线行情、小时涨跌分布和收盘复算覆盖情况。蓝色表示选中，红绿表示涨跌。点击表头可正反排序，点击星标可增删本机自选，不影响全市场扫描。
+轧空雷达在本机监控币安 USDT 本位加密永续合约。无需注册或交易密钥，不下单。首次启动需要几分钟补采。默认自选和每页各 30 个，后台持续扫描所有符合条件的合约。
 
-图表最多展示 24 个完整周期。5 分钟、15 分钟和 1 小时图可切换成交额、数量 OI 和全球账户多空比。统计值与收盘时间严格对齐，缺项留空。1 分钟图只显示成交额。
+### 安装与更新
 
-默认每页显示 30 个交易对，重点关注为 30 个在交易合约。点击排行、卡片或提醒可查看放大 K 线，支持 1 分钟、5 分钟、15 分钟、1 小时。悬停查看开高低收和成交额，缺分钟数据会保留空位。
+- **Windows 10/11 x64**　核对上方 SHA-256 后运行 Setup.exe。需要 .NET Framework 4.8 和 [WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。可选登录时自动启动。关窗口后继续监控，双击托盘图标重新打开，右键选择 **Quit** 完全退出。
+- **Mac**　适用 Apple Silicon、macOS 14 及以上。先退出旧版，将 DMG 中的应用拖到“应用程序”。Windows 版未签名，Mac 版仅本地签名、未经 Apple 公证。系统可能阻止打开，请保留系统安全保护。
+- **本次手动安装 v0.5.0**　以后完全退出再打开，默认向 GitHub 检查正式版。只有版本更高、平台匹配、大小和 SHA-256 校验通过才安装并重开。离线或校验失败继续用原版。关闭窗口后再打开不触发更新。Mac 安装位置需可写。系统权限和安全提示仍然有效。校验值和软件包均来自 GitHub，哈希不能单独证明发布者身份。
+- **隐私**　可在 Windows 托盘或 Mac 应用菜单中取消勾选 **Update on launch**。行情来自币安，更新请求访问 GitHub。客户端不向开发者上报设备标识、安装事件、搜索记录、账户信息或自选。GitHub 下载统计包含重复下载和自动更新，无法代表安装人数。
 
-轧空雷达扫描币安 USDT 本位加密永续合约。盘中先提示异常变化，整点后可从原始数据复算上一小时结果。无需交易所密钥，不下单。
+### 使用
 
-| 发布时间（北京时间） | 版本 | 安装包 | 更新内容 |
+界面默认英文，点击右上角 **中文** 切换。按 /、Ctrl+K 或 ⌘K 搜索，支持 BTC、BTC/USDT、btc-usdt 等写法。候选覆盖当前加载的全市场，精确匹配优先。↑ ↓ 选择，回车展开 K 线，在搜索框按 Esc 恢复原列表。点击星标维护本机自选。
+
+支持 1m、5m、15m、1h 四个周期，最多显示 24 根完整 K 线。5m 及以上可查看同窗数量 OI 和全球账户多空比。缺数保留空位。点击 **1H 收盘 → 收盘复算** 核对原始数据。
+
+公开示例以小时价涨、两小时数量 OI 增幅严格大于 2%、全球账户多空比不高于 0.90 为收盘确认条件。盘中异动标为未确认，资金费率独立展示，评分仅供排序。休眠、注销、断网会中断采集。源码附带单币简报预览工具，无预设收件人或外发连接。[构建及发布说明](CONTRIBUTING.md)。
+
+### 版本时间线
+
+时间均为北京时间。安装包用 GitHub 发布时间，仅源码版本用代码更新时间。
+
+| 更新时间 | 版本 | 下载 | 主要变化 |
 | --- | --- | --- | --- |
-| [GitHub](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.4.0) | [v0.4.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.4.0) | [Mac · arm64 DMG](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.4.0/Squeeze-Radar-0.4.0-macOS-arm64.dmg) | 石墨深灰工作区、蓝色选中态、表头排序、本机自选，以及与 K 线同窗的成交额、数量 OI 和账户多空比。 |
-| 2026-12-19 01:20 | [v0.3.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.3.0) | [Mac · arm64 DMG](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.3.0/Squeeze-Radar-0.3.0-macOS-arm64.dmg) | 默认每页和重点关注均为 30 个交易对。点击放大 K 线，可切换四个周期。新增开发者 Telegram 入口。 |
-| 2026-12-19 01:06 | [v0.2.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.2.0) | [Mac · arm64 DMG](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.2.0/Squeeze-Radar-0.2.0-macOS-arm64.dmg) | 增加排行与卡片切换、联动 K 线和成交额、方向键切换及点击提醒定位合约。 |
-| 2026-12-19 01:05 | [v0.1.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.1.0) | [Mac · arm64 DMG](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.1.0/Squeeze-Radar-0.1.0-macOS-arm64.dmg) | 首版卡片、盘中提醒、整点收盘复算、币安公开数据与本地 SQLite 存储。 |
-
-适用 Apple Silicon 和 macOS 14 及以上系统。测试版仅做本地签名，未经 Apple 公证，系统可能阻止启动。请先核对上方 SHA-256。打开 DMG，将应用拖到“应用程序”。升级前退出旧版本。也可以按上方命令从源码运行。
-
-界面默认英文，点击右上角 **中文** 切换。首次启动需要几分钟补采。点选排行中的合约，可展开图表。用 ↑ 和 ↓ 对比相邻合约，按 / 搜索，也可以切回卡片。 选择 **1H 收盘 → 收盘复算** 核对来源、时间和数值。关闭窗口继续监控，退出应用后停止。休眠、注销或断网会中断采集。公开安装包不会添加登录项。
-
-公开示例的三项收盘条件为小时价涨、两小时数量 OI 增幅严格大于 2%、全球账户多空比不高于 0.90。资金费率单独展示。短时涨速、放量和突破可提前提示。缺数保留待核状态。分数仅供排序，不能推断收益、操作者身份或轧空是否已经发生。
+| 2026-12-20 21:11 | v0.5.0 | 仅源码 | 新增 Windows x64 客户端，与 Mac 共用行情和评分逻辑。支持托盘、后台提醒和可选的登录自启。 |
+| 2026-12-19 17:20 | v0.4.0 | 仅源码 | 石墨灰界面、蓝色选中态、表头排序、本机自选和与 K 线对齐的成交额、数量 OI、账户多空比。 |
+| 2026-12-19 01:20 | [v0.3.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.3.0) | [Mac arm64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.3.0/Squeeze-Radar-0.3.0-macOS-arm64.dmg) | 默认每页及自选均为 30 个合约，新增四周期大图和开发者联系方式。 |
+| 2026-12-19 01:06 | [v0.2.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.2.0) | [Mac arm64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.2.0/Squeeze-Radar-0.2.0-macOS-arm64.dmg) | 新增排行与卡片切换、联动图表、键盘操作和可点击提醒。 |
+| 2026-12-19 01:05 | [v0.1.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.1.0) | [Mac arm64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.1.0/Squeeze-Radar-0.1.0-macOS-arm64.dmg) | 首个 Mac 版，包含实时行情卡片、盘中提醒、整点复算和本机 SQLite 历史记录。 |

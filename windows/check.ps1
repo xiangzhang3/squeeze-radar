@@ -14,6 +14,9 @@ function Run-Checked($file,$options) {
 Run-Checked $setup "/VERYSILENT /NORESTART /SUPPRESSMSGBOXES /DIR=`"$dest`""
 try {
     Run-Checked "$dest\SqueezeRadar.exe" '--smoke'
+    # Exercise in-place setup over an existing install, preserving user data.
+    Run-Checked $setup "/VERYSILENT /NORESTART /SUPPRESSMSGBOXES /DIR=`"$dest`""
+    Run-Checked "$dest\SqueezeRadar.exe" '--smoke'
     if (Get-Process -Name 'squeeze-service' -ErrorAction SilentlyContinue) { throw 'Scanner still running after quit' }
 } finally {
     Run-Checked "$dest\unins000.exe" '/VERYSILENT /NORESTART /SUPPRESSMSGBOXES'

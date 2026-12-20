@@ -4,10 +4,13 @@ on:
     branches: [main, codex/windows-client]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: '25 0 * * *'
 permissions:
   contents: read
 jobs:
   windows:
+    if: github.event_name != 'schedule'
     runs-on: windows-2025
     timeout-minutes: 20
     steps:
@@ -19,6 +22,7 @@ jobs:
           python-version: '3.12'
           architecture: x64
       - run: python -m pip install -r requirements.txt
+      - run: python tools/catalog.py --stamp
       - run: python -m unittest discover -s tests -v
       - run: node tests/search.test.js
       - run: python -m pip install "pyinstaller>=6.15,<7"
@@ -30,6 +34,7 @@ jobs:
           path: dist/*-Setup.exe
           if-no-files-found: error
   macos:
+    if: github.event_name != 'schedule'
     runs-on: macos-15
     timeout-minutes: 20
     steps:
@@ -41,6 +46,7 @@ jobs:
           python-version: '3.12'
           architecture: arm64
       - run: python -m pip install -r requirements.txt "pyinstaller>=6.15,<7"
+      - run: python tools/catalog.py --stamp
       - run: python -m unittest discover -s tests -v
       - run: node tests/search.test.js
       - run: PYTHON="$(which python)" bash mac/build.sh
@@ -49,3 +55,58 @@ jobs:
           name: macos-arm64
           path: dist/*.dmg
           if-no-files-found: error
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'xiangzhang3/squeeze-radar'
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish a complete desktop release on a version bump
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          git diff --quiet "$BEFORE" "$GITHUB_SHA" -- VERSION && exit 0
+          python3 tools/catalog.py --notes notes.md
+          v=$(cat VERSION)
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          if gh release view "v$v" >/dev/null 2>&1; then exit 0; fi
+          win="Squeeze-Radar-$v-Windows-x64-Setup.exe"
+          mac="Squeeze-Radar-$v-macOS-arm64.dmg"
+          (cd dist && test -s "$win" && test -s "$mac" && sha256sum "$win" "$mac" > SHA256SUMS.txt)
+          gh release create "v$v" "dist/$win" "dist/$mac" dist/SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --title "Squeeze Radar v$v · Windows & macOS" --notes-file notes.md
+  catalog:
+    if: always() && github.repository == 'xiangzhang3/squeeze-radar' && github.ref == 'refs/heads/main' && (needs.publish.result == 'success' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: desktop-catalog
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Sync bilingual changelog and aggregate asset counts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" | jq -s add > "$RUNNER_TEMP/releases.json"
+          python3 tools/catalog.py --releases "$RUNNER_TEMP/releases.json"
+          git add README.md CHANGELOG.md DOWNLOADS.md
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh release links, changelog and download counts"
+          git push origin HEAD:main

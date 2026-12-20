@@ -50,3 +50,21 @@ class UpdateTests(unittest.TestCase):
         (self.path.parent/"updates-off").touch()
         self.assertIsNone(check(self.path.parent, "0.5.0", "win32"))
         session.assert_not_called()
+
+    @patch("updater.requests.Session")
+    def test_stable_download_and_redirect(self, session):
+        from unittest.mock import MagicMock
+        metadata = MagicMock(status_code=200)
+        metadata.json.return_value = self.release
+        redirect_response = MagicMock(is_redirect=True, headers={"Location":"https://release-assets.githubusercontent.com/file"})
+        body = MagicMock(status_code=200,is_redirect=False)
+        body.iter_content.return_value = [b"app"]
+        responses = [metadata,redirect_response,body]
+        for r in responses:
+            r.__enter__.return_value = r
+        client = session.return_value.__enter__.return_value
+        client.get.side_effect = responses
+        result = check(self.path.parent, "0.9.0", "win32")
+        self.assertEqual(result["version"], "0.10.1")
+        self.assertEqual((self.path.parent/"Updates"/result["name"]).read_bytes(),b"app")
+        self.assertEqual(client.get.call_count, 3)
