@@ -2,9 +2,9 @@
 
 Times in UTC+8 · 时间均为北京时间
 
-## v0.6.0 · 2026-12-20 21:51
+## [v0.6.0](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.6.0) · 2026-12-20 22:03
 
-Source only · 仅源码
+[Windows x64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.6.0/Squeeze-Radar-0.6.0-Windows-x64-Setup.exe) · [Mac arm64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.6.0/Squeeze-Radar-0.6.0-macOS-arm64.dmg)
 
 - Significant moves now open the original contract snapshot on Windows and Mac. Routine changes stay in the list.
 - Compare price, 5m and 15m quantity OI, taker flow, account positioning, funding and the distance from a 20H high. See the 24-hour return through the last complete hour.
