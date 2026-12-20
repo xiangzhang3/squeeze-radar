@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from queue import Queue
 
 from alerts import (context, crossings, save, confirmed, summaries, alert, depth_snapshot,
-                    depth_worker, COOLDOWN, MINUTE, rule_state)
+                    depth_worker, timed_depth, COOLDOWN, MINUTE, rule_state)
 from engine import H,FIVE,VENUE,MODEL,put,window,close,row
 from feed import ingest,ROOT
 from store import connect
@@ -159,6 +159,15 @@ class DesktopAlerts(unittest.TestCase):
                       dict(book(),bids=[["101","2"]])):
             with self.assertRaises(ValueError):
                 depth_snapshot(S,wrong,T+200)
+
+    def test_book_clock_lead_is_buffered_and_actual_receipt_preserved(self):
+        with patch("alerts.clock",side_effect=[T,T+201]), patch("threading.Event.wait",return_value=False) as wait:
+            snap=timed_depth(S,book(stamp=T+200),Event())
+            wait.assert_called_once_with(.201)
+            self.assertEqual((snap["received"],snap["time"],snap["available"]),(T,T+200,T+201))
+        with patch("alerts.clock",return_value=T):
+            with self.assertRaises(ValueError):
+                timed_depth(S,book(stamp=T+2500),Event())
 
     def test_depth_attaches_only_to_matching_event(self):
         self.seed()

@@ -248,6 +248,21 @@ def depth_snapshot(symbol, book, at):
                 bidPartial=bids[-1][0]>mid*.999,askPartial=asks[-1][0]<mid*1.001)
 
 
+def timed_depth(symbol, book, stop):
+    # Exchange timestamps can lead this machine slightly. Keep the real receipt
+    # time, and only expose a snapshot once the exchange time has arrived.
+    received=clock()
+    lead=int(book["E"])-received
+    if lead>2000:
+        raise ValueError("unexpected exchange clock")
+    if lead>0 and stop.wait((lead+1)/1000):
+        raise ValueError("stopping")
+    snap=depth_snapshot(symbol,book,clock())
+    snap["available"]=snap["received"]
+    snap["received"]=received
+    return snap
+
+
 def depth_worker(m):
     db=connect(m.path)
     while not m.stop.is_set():
@@ -259,7 +274,7 @@ def depth_worker(m):
             continue
         try:
             book=m.api(DEPTH,symbol=s,limit=LIMIT)
-            snap=depth_snapshot(s,book,clock())
+            snap=timed_depth(s,book,m.stop)
             if snap["time"]<created or snap["received"]-created>20000:
                 continue
             url=ROOT+DEPTH+"?"+urlencode(dict(symbol=s,limit=LIMIT))
