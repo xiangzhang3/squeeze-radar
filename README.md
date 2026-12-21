@@ -1,5 +1,7 @@
 # Squeeze Radar
 
+[**Open the browser preview**](https://squeeze-radar-three.vercel.app/) · [Web notes](WEB.md) · [Installer statistics](https://squeeze-radar-three.vercel.app/#downloads)
+
 **v0.6.1**　[Windows x64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.6.1/Squeeze-Radar-0.6.1-Windows-x64-Setup.exe) · [Mac arm64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.6.1/Squeeze-Radar-0.6.1-macOS-arm64.dmg)
 
 [All releases](https://github.com/xiangzhang3/squeeze-radar/releases) · [Changelog](CHANGELOG.md) · [Downloads by version](DOWNLOADS.md) · [中文说明](#中文说明)
@@ -84,6 +86,8 @@ c9a1b36f8423743f5d63dd27ecaab62e7113f38142f7877241b6612a5f082836  Squeeze-Radar-
 ```
 
 ## 中文说明
+
+[**打开中文网页版**](https://squeeze-radar-three.vercel.app/?lang=zh) · [网页说明与更新](WEB.md#中文说明) · [下载与统计](https://squeeze-radar-three.vercel.app/?lang=zh#downloads)
 
 **v0.6.1**　[Windows x64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.6.1/Squeeze-Radar-0.6.1-Windows-x64-Setup.exe) · [Mac arm64](https://github.com/xiangzhang3/squeeze-radar/releases/download/v0.6.1/Squeeze-Radar-0.6.1-macOS-arm64.dmg)
 

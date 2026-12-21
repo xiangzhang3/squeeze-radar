@@ -1,5 +1,7 @@
 # Squeeze Radar
 
+[**Open the browser preview**](https://squeeze-radar-three.vercel.app/) · [Web notes](WEB.md) · [Installer statistics](https://squeeze-radar-three.vercel.app/#downloads)
+
 @@TOP_en@@
 
 [All releases](https://github.com/xiangzhang3/squeeze-radar/releases) · [Changelog](CHANGELOG.md) · [Downloads by version](DOWNLOADS.md) · [中文说明](#中文说明)
@@ -70,6 +72,8 @@ Compare the full hash with `Get-FileHash -Algorithm SHA256 .\Squeeze-Radar-0.6.1
 ```
 
 ## 中文说明
+
+[**打开中文网页版**](https://squeeze-radar-three.vercel.app/?lang=zh) · [网页说明与更新](WEB.md#中文说明) · [下载与统计](https://squeeze-radar-three.vercel.app/?lang=zh#downloads)
 
 @@TOP_zh@@
 
