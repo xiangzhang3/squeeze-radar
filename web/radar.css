@@ -80,3 +80,26 @@ table{width:100%;border-collapse:collapse}th,td{font-size:14px;text-align:right;
  footer{flex-wrap:wrap}.downloadTop,.breakdown{padding:15px}.installers{width:100%}.install{flex:1;justify-content:center;padding:9px 6px;font-size:12px;white-space:nowrap}.breakdown .between{align-items:start;flex-direction:column;gap:4px}.breakdown h2{font-size:16px}.bar{display:none}td,th{font-size:12px;padding:10px 4px}td small{font-size:10px}.totals b{font-size:22px}.totals small{font-size:11px}.totals{margin:16px 0}
 }
 @media(max-width:390px){.github{display:none}#stamp{font-size:10px}.feed{width:100%}.actions{gap:10px}nav{gap:20px}.last{font-size:19px}}
+
+/* The browser route is available before a release lookup completes. */
+#quick{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:var(--blue)}
+#quick svg{width:17px;height:17px}
+#webFirst{padding:20px 26px;margin:0 0 16px;border-color:#324769;background:linear-gradient(105deg,#1b2a42,var(--sheet) 85%)}
+#webFirst p,.dockTip,#copyStatus{font-size:13px;color:#b4bed0;line-height:1.6;margin-top:5px}
+.dockTip{margin-top:13px;border-top:1px solid #354157;padding-top:12px;font-size:12px}
+.dockTip a,#help a:not(.enter){color:var(--blue);white-space:nowrap}
+.enter{background:#3874dd;padding:10px 15px;font-size:14px;font-weight:600;color:white;border-radius:7px;white-space:nowrap;text-align:center}
+.enter:hover:not(:disabled){background:#4786ed;color:white}
+#releaseContent .install{background:#293341;font-size:13px;border:1px solid #40516b}
+#releaseContent .install:hover{background:#334767}
+.saveTitle,.shareField,.saveActions{display:flex;align-items:center;gap:10px}
+.saveTitle small{display:block}.saveTitle img{border-radius:10px}.saveTitle b{font-size:16px}
+.shareField{margin-top:16px}
+.shareField input{font:13px ui-monospace,monospace;width:100%;min-width:0;border:1px solid #454e5d;border-radius:6px;background:var(--bg);padding:12px 9px}
+#copyStatus{color:var(--blue);min-height:22px;margin-bottom:8px}#help .hint{color:var(--soft)}
+.saveActions{flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:1130px){#quick span{display:none}#quick{padding:6px}}
+@media(max-width:850px){#quick span{display:block}#webFirst .between{align-items:start;flex-direction:column}}
+@media(max-width:645px){#quick span{display:none}#quick{padding:5px 1px}#webFirst{padding:15px}#webFirst h2{font-size:17px}.enter{font-size:13px}#webFirst .enter{width:100%}.shareField{gap:7px}.shareField input{font-size:12px}.downloadTop .installers{flex-wrap:wrap}.downloadTop .install svg{width:14px}.downloadTop .install{padding:10px 6px}#releaseContent .install{font-size:12px}}
+@media(max-width:360px){.actions{gap:7px}.top .brand{font-size:15px}.installers .install{flex:1 0 100%}}
+#releaseContent .hint a{white-space:nowrap}

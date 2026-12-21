@@ -1,6 +1,12 @@
 # Squeeze Radar
 
-[**Open the browser preview**](https://squeeze-radar-three.vercel.app/) · [Web notes](WEB.md) · [Installer statistics](https://squeeze-radar-three.vercel.app/#downloads)
+**[Open radar in your browser →](https://squeeze-radar-three.vercel.app/)**　·　**[直接打开中文行情 →](https://squeeze-radar-three.vercel.app/?lang=zh)**
+
+Open the link on your phone or computer. No download, registration or exchange keys. Search for a market to see the chart and score.
+
+**Mac shortcut**　In Safari on macOS 14 or later, open the radar and choose **File → Add to Dock → Add**. Use the name **Squeeze Radar Web** to distinguish it from the desktop client. [Apple guide](https://support.apple.com/en-us/104996)
+
+For background alerts and local replay, choose a desktop installer. [Web notes](WEB.md) · [Download statistics](https://squeeze-radar-three.vercel.app/#downloads)
 
 @@TOP_en@@
 
@@ -11,6 +17,8 @@
 Watch Binance USDT perpetual crypto markets from Windows or Mac. See sudden moves as they happen, then replay a completed hour against its original inputs. The scanner runs locally without registration, exchange credentials or order access.
 
 ## Install
+
+**Mac app blocked?** [Open the web radar now](https://squeeze-radar-three.vercel.app/) or [直接打开中文行情](https://squeeze-radar-three.vercel.app/?lang=zh). The v0.6.1 Mac installer is not notarized. If you trust and have verified the download, follow [Apple’s instructions for this app](https://support.apple.com/en-us/102445). Stop if macOS reports damage or malware. Keep system protections enabled.
 
 - **Windows 10/11 x64** · Download the Setup EXE and verify its SHA-256 below. Run the per-user installer. It needs .NET Framework 4.8 and the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Launch at sign-in and a desktop shortcut are optional. Close the window to keep monitoring, double-click the system tray icon to reopen, or choose **Quit** to stop.
 - **Apple Silicon, macOS 14+** · Quit the old version, open the DMG and drag Squeeze Radar into Applications. Close the window to keep monitoring. Quit the app to stop.
@@ -73,7 +81,13 @@ Compare the full hash with `Get-FileHash -Algorithm SHA256 .\Squeeze-Radar-0.6.1
 
 ## 中文说明
 
-[**打开中文网页版**](https://squeeze-radar-three.vercel.app/?lang=zh) · [网页说明与更新](WEB.md#中文说明) · [下载与统计](https://squeeze-radar-three.vercel.app/?lang=zh#downloads)
+**[打开行情，无需安装 →](https://squeeze-radar-three.vercel.app/?lang=zh)**
+
+手机或电脑点开即可查看行情，搜索合约就能看 K 线和评分。无需注册或交易密钥。
+
+**Mac 用户**　在 macOS 14 或更高版本中，用 Safari 打开上面的行情链接，选择「文件 → 添加到程序坞 → 添加」。建议命名为「Squeeze Radar Web」，方便和桌面版区分。[Apple 操作说明](https://support.apple.com/zh-cn/104996)
+
+只在需要关窗后继续监控、接收提醒或本地复盘时安装桌面版。[网页说明与更新](WEB.md#中文说明) · [下载与统计](https://squeeze-radar-three.vercel.app/?lang=zh#downloads)
 
 @@TOP_zh@@
 
@@ -82,6 +96,8 @@ Compare the full hash with `Get-FileHash -Algorithm SHA256 .\Squeeze-Radar-0.6.1
 轧空雷达在本机监控币安 USDT 本位加密永续合约。无需注册或交易密钥，不下单。首次启动需要几分钟补采。默认自选和每页各 30 个，后台持续扫描所有符合条件的合约。
 
 ### 安装与更新
+
+**Mac 提示「已阻止」时**，可以直接[打开免安装版](https://squeeze-radar-three.vercel.app/?lang=zh)。v0.6.1 尚未通过 Apple 公证。如果已核对安装包、信任来源，且只提示无法验证开发者或无法检查，可以按 [Apple 官方说明](https://support.apple.com/zh-cn/102445) 在「系统设置 → 隐私与安全性」核对 Squeeze Radar，再为这一款应用点「仍要打开」。如果提示已损坏或有恶意软件，请停止安装。
 
 - **Windows 10/11 x64**　核对上方 SHA-256 后运行 Setup.exe。需要 .NET Framework 4.8 和 [WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。可选登录时自动启动。关窗口后继续监控，双击托盘图标重新打开，右键选择 **Quit** 完全退出。
 - **Mac**　适用 Apple Silicon、macOS 14 及以上。先退出旧版，将 DMG 中的应用拖到“应用程序”。Windows 版未签名，Mac 版仅本地签名、未经 Apple 公证。系统可能阻止打开，请保留系统安全保护。

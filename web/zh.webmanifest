@@ -1,0 +1,24 @@
+{
+  "name": "Squeeze Radar Web",
+  "short_name": "Radar Web",
+  "id": "./",
+  "start_url": "./?lang=zh",
+  "scope": "./",
+  "lang": "zh-CN",
+  "display": "standalone",
+  "background_color": "#101216",
+  "theme_color": "#16191f",
+  "icons": [
+    {
+      "src": "./radar-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./radar-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -39,3 +39,23 @@ const report=archivedDownloads(md("DOWNLOADS.md"),md("CHANGELOG.md"));
 assert(report.rows.length>0&&report.changed>0);
 assert.throws(()=>archivedDownloads("",""));
 console.log("Repository download fallback passed");
+
+const {publicRadarURL}=require("../web/quick.js");
+const url="https://app.example.org/?lang=zh&search=BTC&private=hidden#downloads";
+assert.equal(publicRadarURL(url,true),"https://app.example.org/?lang=zh");
+assert.equal(publicRadarURL(url,false),"https://app.example.org/");
+for (const lang of ["zh","en"]){
+  const manifest=JSON.parse(md("web/"+lang+".webmanifest"));
+  assert.equal(manifest.display,"standalone");
+  assert.equal(manifest.id,"./");
+  assert.equal(manifest.start_url,"./?lang="+lang);
+  assert.equal(manifest.name,"Squeeze Radar Web");
+  for (const icon of manifest.icons) {
+    const image=fs.readFileSync(path.join(__dirname,"../web",icon.src));
+    assert.equal(image.toString("ascii",1,4),"PNG");
+    assert.equal(image.readUInt32BE(16)+"x"+image.readUInt32BE(20),icon.sizes);
+  }
+}
+assert(md("web/index.html").includes('id="webFirst"'));
+assert(md("tools/README.template.md").indexOf("直接打开中文行情")<md("tools/README.template.md").indexOf("@@TOP_en@@"));
+console.log("Quick links, local privacy, app icons and language checks passed");

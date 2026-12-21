@@ -6,20 +6,24 @@
 <meta name="theme-color" content="#11141a">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://fapi.binance.com wss://fstream.binance.com https://api.github.com https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Squeeze Radar · USDT perpetuals</title>
+<title>Squeeze Radar Web</title>
+<meta name="application-name" content="Squeeze Radar Web">
+<meta name="apple-mobile-web-app-title" content="Squeeze Radar Web">
+<link rel="apple-touch-icon" sizes="192x192" href="./radar-192.png">
 <link rel="icon" href="./mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./radar.css">
 <script src="./model.js" defer></script>
 <script src="./releases.js" defer></script>
 <script src="./market.js" defer></script>
 <script src="./display.js" defer></script>
+<script src="./quick.js" defer></script>
 </head>
 <body>
 <header>
  <div class="shell top">
    <a class="brand" href="#live"><img src="./mark.svg" alt="" width="32" height="32">Squeeze Radar</a>
    <nav id="nav"><a href="#live" data-t="live"></a><a href="#closed" data-t="closed"></a><a href="#downloads" data-t="downloads"></a></nav>
-   <div class="actions"><button id="guide" class="quiet" data-t="rules"></button><button id="language"></button>
+   <div class="actions"><button id="quick" aria-haspopup="dialog"></button><button id="guide" class="quiet" data-t="rules"></button><button id="language"></button>
     <a href="https://github.com/xiangzhang3/squeeze-radar" target="_blank" rel="noopener" aria-label="GitHub" class="github"><svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.39l-.01-1.49c-2.23.48-2.7-1.08-2.7-1.08-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.88.31-1.6.83-2.16-.08-.2-.36-1.02.08-2.13 0 0 .67-.22 2.2.82a7.7 7.7 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.11.16 1.93.08 2.13.52.56.83 1.28.83 2.16 0 3.08-1.87 3.75-3.66 3.95.29.25.55.74.55 1.5l-.01 2.32c0 .22.14.46.55.39A8 8 0 0 0 8 0Z"/></svg></a>
    </div>
  </div>
@@ -49,9 +53,10 @@
  </section>
  <section id="releases" hidden>
   <div class="heading"><h1 data-t="downloads"></h1><button id="refreshReleases" data-t="refresh"></button></div>
+  <div id="webFirst" class="surface"></div>
   <div id="releaseContent" aria-live="polite"></div>
  </section>
 </main>
 <footer class="shell"><div>Binance USDⓈ-M　·　<span data-t="note"></span></div><a target="_blank" rel="noopener" href="https://t.me/xiangzhang1">Telegram @xiangzhang1 ↗</a></footer>
-<dialog><div class="heading"><h2 data-t="rules"></h2><button id="dismiss" aria-label="Close">×</button></div><div id="help"></div></dialog>
+<dialog aria-labelledby="dialogTitle"><div class="heading"><h2 id="dialogTitle" data-t="rules"></h2><button id="dismiss" aria-label="Close">×</button></div><div id="help"></div></dialog>
 </body></html>

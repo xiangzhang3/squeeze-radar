@@ -2,7 +2,7 @@
 
 Times in UTC+8 · 时间均为北京时间
 
-[Web preview and change history · 网页预览版与更新记录](WEB.md)
+[Web · Open without installation · 免安装入口与网页更新记录](WEB.md)
 
 ## [v0.6.1](https://github.com/xiangzhang3/squeeze-radar/releases/tag/v0.6.1) · 2026-12-20 22:14
 

@@ -212,10 +212,10 @@ function showReleases(rows,when,backup){
   const link=a=>a?`<a href="${a.url}">${n(a.count,0)} ↓</a>`:"—";
   const body=rows.map(r=>`<tr><td><a href="${Repo}/releases/tag/${r.tag}">${r.tag} ↗</a><small>${dt(r.at,0)} UTC+8</small></td>
    <td>${link(r.win)}</td><td>${link(r.mac)}</td><td>${r.total}<i class="bar"><i style="width:${r.total*100/Math.max(1,...rows.map(x=>x.total))}%"></i></i></td></tr>`).join("");
-  $("releaseContent").innerHTML=`<div class="surface downloadTop"><div><small>${backup===true?tr("Last saved version","快照所录版本"):tr("Latest stable release","最新正式版")}</small><h2>Squeeze Radar ${latest.tag}</h2></div>
-   <div class="installers">${button(latest.win,"Windows x64") }${button(latest.mac,"Mac arm64")}</div></div>
+  $("releaseContent").innerHTML=`<div class="surface downloadTop"><div><small>${backup===true?tr("Desktop · saved version","桌面版 · 历史快照"):tr("Desktop · background alerts","桌面版 · 后台提醒")}</small><h2>Squeeze Radar ${latest.tag}</h2></div>
+   <div class="installers">${button(latest.win,"Windows x64") }${button(latest.mac,"Mac · Apple Silicon")}</div></div>
    <p class="hint">${tr("Windows 10/11 x64 · unsigned. Apple Silicon Mac · macOS 14+ · not notarized. Verify the checksum before installation.","Windows 10/11 x64 安装包未签名。Mac 适用于 Apple 芯片及 macOS 14 以上，未公证。安装前请核对校验值。")}
-   <a href="${Repo}#install">${tr("Install guide ↗","安装说明 ↗")}</a></p>
+   <a href="${Repo}${tr("#install","#安装与更新")}">${tr("Install guide ↗","安装说明 ↗")}</a></p>
    <div class="surface breakdown"><div class="between"><h2>${tr("Installer downloads","安装包下载量")}</h2><span class="${backup?"warn":""}">${backup==="repo"?tr("GitHub · last change","仓库统计 · 最近变动"):backup?tr("Saved snapshot","历史快照"):tr("GitHub · checked","GitHub · 查询于")} ${dt(when,0)} UTC+8</span></div>
    <div class="totals"><div><small>${tr("Total downloads","总下载量")}</small><b>${win+mac}</b></div><div><small>Windows</small><b>${win}</b></div><div><small>Mac</small><b>${mac}</b></div></div>
    <table><thead><tr><th>${tr("Version","版本")}</th><th>Windows</th><th>Mac</th><th>${tr("Total","合计")}</th></tr></thead><tbody>${body}</tbody></table>
@@ -235,6 +235,7 @@ async function refresh(){
 }
 $("refreshReleases").onclick=refresh;
 $("guide").onclick=()=>{
+  $("dialogTitle").textContent=tr(...lang.rules);
   $("help").innerHTML=tr(
     "<p>Live moves flag a price above the prior 20 completed hourly highs, more than 2% growth in 2H quantity OI, or a 5m gain over 5% on the selected market. The web view uses complete minutes for short windows.</p><p>Only a completed hour with a positive return, 2H quantity OI growth above 2% and a global account ratio at or below 0.90 is confirmed. Turnover and breakouts affect ranking only. Missing fields stay blank.</p><p>Prices cover eligible Binance USDT perpetuals. The selected contract and visible rows load first. Counts reflect checked contracts. The number below each ticker is rolling 24H turnover in USDT. Stars stay in this browser. Background monitoring, saved alerts and replay are available on desktop.</p>",
     "<p>盘中异动包括价格突破此前 20 根完整小时线的最高价、2 小时数量 OI 增幅超过 2%，以及所选合约最近 5 根完整分钟线涨超 5%。</p><p>整点收盘时，价格上涨、2 小时数量 OI 增幅超过 2%、全球账户多空比不高于 0.90，三项同时达标才确认。成交额和突破仅影响排序。缺项留空。</p><p>价格覆盖币安在交易的加密资产 USDT 永续合约。优先加载所选标的和当前页指标，统计只计已核验合约。合约名下方为滚动 24 小时成交额，单位 USDT。自选仅存在此浏览器。持续后台监控、历史提醒和复算请使用桌面版。</p>");
